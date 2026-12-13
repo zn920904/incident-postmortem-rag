@@ -7,7 +7,7 @@ ifeq ($(UNAME_S),Linux)
 TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
 endif
 
-.PHONY: install test hygiene check-env corpus freeze index eval-retrieval
+.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation
 
 install:  ## Install torch, then pinned runtime and dev dependencies
 	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
@@ -33,3 +33,12 @@ index:  ## Chunk the corpus, embed it and rebuild the local Chroma index
 
 eval-retrieval:  ## Score dense retrieval on the golden set and write results/retrieval/golden_dense.json
 	$(PYTHON) -m pmrag.evaluate retrieval --method dense
+
+judge-calibration:  ## Measure LLM-judge agreement with the hand-labelled claims (calls Ollama)
+	$(PYTHON) -m pmrag.evaluate judge-calibration
+
+smoke-generation:  ## Answer and judge the first 3 golden questions; writes nothing (calls Ollama)
+	$(PYTHON) -m pmrag.evaluate generation --method dense --limit 3
+
+eval-generation:  ## Answer and judge every golden question with dense retrieval (calls Ollama, slow)
+	$(PYTHON) -m pmrag.evaluate generation --method dense

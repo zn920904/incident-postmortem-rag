@@ -2,6 +2,8 @@
 
     python -m pmrag.evaluate retrieval --method dense
     python -m pmrag.evaluate retrieval --method dense --set holdout --final
+    python -m pmrag.evaluate judge-calibration
+    python -m pmrag.evaluate generation --method dense [--limit 3]
 
 Retrieval evaluation fetches CANDIDATES chunks per question, collapses them to a
 section ranking, and scores the top K sections against the frozen labels. Results are
@@ -148,6 +150,148 @@ def write_result(result: dict, set_name: str) -> Path:
     return out
 
 
+def evaluate_generation(pipeline, judge, questions: Sequence[Question], progress: bool = True) -> dict:
+    """Answer every question, judge faithfulness, and score refusals and citations."""
+    rows = []
+    for i, q in enumerate(questions, start=1):
+        start = time.perf_counter()
+        ans = pipeline.answer(q.question)
+        context = "\n\n".join(b.render() for b in ans.context)
+        faith = None if ans.refused else judge.faithfulness(ans.text, context)
+        row = {
+            "id": q.id,
+            "use_case": q.use_case,
+            "answerable": q.answerable,
+            "answer": ans.text,
+            "refused": ans.refused,
+            "context_sections": ans.context_ids,
+            "citations": ans.citations,
+            "invalid_citations": ans.invalid_citations,
+            "top_score": round(ans.top_score, 4) if ans.top_score is not None else None,
+            "retrieval_ms": round(ans.retrieval_ms, 1),
+            "generation_ms": round(ans.generation_ms, 1),
+            "faithfulness": round(faith.score, 4) if faith and faith.score is not None else None,
+            "judge_errors": faith.judge_errors if faith else 0,
+            "claims": [c.__dict__ for c in faith.claims] if faith else [],
+        }
+        if q.answerable:
+            relevant = set(q.relevant_sections)
+            row["context_recall"] = round(len(relevant & set(ans.context_ids)) / len(relevant), 4)
+            row["cites_relevant_section"] = bool(relevant & set(ans.citations))
+        rows.append(row)
+        if progress:
+            took = time.perf_counter() - start
+            faith_txt = "refused" if ans.refused else f"faithfulness {row['faithfulness']}"
+            print(f"  [{i}/{len(questions)}] {q.id} {faith_txt}  ({took:.0f}s)", flush=True)
+    return {"summary": summarize_generation(rows), "questions": rows}
+
+
+def summarize_generation(rows: Sequence[dict]) -> dict:
+    answerable = [r for r in rows if r["answerable"]]
+    negatives = [r for r in rows if not r["answerable"]]
+    answered = [r for r in rows if not r["refused"]]
+    scored = [r for r in answered if r["faithfulness"] is not None]
+    claims = [c for r in rows for c in r["claims"]]
+
+    def rate(part: int, whole: int) -> float | None:
+        return round(part / whole, 4) if whole else None
+
+    gen_ms = [r["generation_ms"] for r in answered] or [0.0]
+    return {
+        "questions": len(rows),
+        "faithfulness_mean": rate(sum(r["faithfulness"] for r in scored), len(scored)),
+        "answers_fully_faithful": sum(r["faithfulness"] == 1.0 for r in scored),
+        "answers_scored": len(scored),
+        "claims_total": len(claims),
+        "claims_unsupported": sum(not c["supported"] for c in claims),
+        "judge_errors": sum(r["judge_errors"] for r in rows),
+        "answerable_answered_rate": rate(sum(not r["refused"] for r in answerable), len(answerable)),
+        "answerable_false_refusals": sum(r["refused"] for r in answerable),
+        "negative_correct_refusals": sum(r["refused"] for r in negatives),
+        "negative_total": len(negatives),
+        "answers_citing_relevant_section": sum(r.get("cites_relevant_section", False) for r in answerable),
+        "answers_without_citation": sum(not r["citations"] for r in answered),
+        "invalid_citations": sum(len(r["invalid_citations"]) for r in rows),
+        "generation_ms_p50": round(percentile(gen_ms, 50), 1),
+        "generation_ms_p95": round(percentile(gen_ms, 95), 1),
+    }
+
+
+def print_generation_summary(result: dict) -> None:
+    s = result["summary"]
+    print(f"method {result['method']}  generator {result['gen_model']}  judge {result['judge_model']}")
+    print(f"  faithfulness mean {s['faithfulness_mean']}  fully faithful {s['answers_fully_faithful']}/{s['answers_scored']}"
+          f"  unsupported claims {s['claims_unsupported']}/{s['claims_total']}  judge errors {s['judge_errors']}")
+    print(f"  answerable answered {s['answerable_answered_rate']}  false refusals {s['answerable_false_refusals']}"
+          f"  negatives refused {s['negative_correct_refusals']}/{s['negative_total']}")
+    print(f"  citing a relevant section {s['answers_citing_relevant_section']}  no citation {s['answers_without_citation']}"
+          f"  invalid citations {s['invalid_citations']}")
+    print(f"  generation latency p50 {s['generation_ms_p50'] / 1000:.1f}s  p95 {s['generation_ms_p95'] / 1000:.1f}s")
+
+
+def run_generation(args, settings: Settings) -> int:
+    from pmrag.corpus import load_corpus
+    from pmrag.judge import JUDGE_PROMPT_VERSION, Judge
+    from pmrag.llm import generator_llm, judge_llm
+    from pmrag.pipeline import PROMPT_VERSION, RAGPipeline
+
+    questions = load_set(args.set_name, args.final)
+    if args.limit:
+        questions = questions[: args.limit]
+    docs = load_corpus(settings.data_dir, PROJECT_ROOT)
+    k = args.k or settings.top_k
+    pipeline = RAGPipeline(build_retriever(args.method, settings), generator_llm(settings), docs, k=k)
+    judge = Judge(judge_llm(settings))
+    print(f"answering {len(questions)} questions with {settings.gen_model}, judging with {settings.judge_model}")
+    result = {
+        "set": args.set_name,
+        "method": args.method,
+        "k": k,
+        "gen_model": settings.gen_model,
+        "judge_model": settings.judge_model,
+        "prompt_version": PROMPT_VERSION,
+        "judge_prompt_version": JUDGE_PROMPT_VERSION,
+        **evaluate_generation(pipeline, judge, questions),
+    }
+    print_generation_summary(result)
+    if args.limit:
+        print("--limit given: smoke run, results not written")
+        return 0
+    out = RESULTS_DIR / "generation" / f"{args.set_name}_{args.method}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2) + "\n")
+    print(f"written to {os.path.relpath(out, PROJECT_ROOT)}")
+    return 0
+
+
+def run_judge_calibration(args, settings: Settings) -> int:
+    from pmrag.corpus import load_corpus
+    from pmrag.golden import load_claims, section_index
+    from pmrag.judge import JUDGE_PROMPT_VERSION, Judge, calibrate
+    from pmrag.llm import judge_llm
+
+    claims = load_claims(EVAL_DIR / "judge_calibration.yaml")
+    sections = section_index(load_corpus(settings.data_dir, PROJECT_ROOT))
+    print(f"judging {len(claims)} labelled claims with {settings.judge_model}")
+    start = time.perf_counter()
+    report = calibrate(Judge(judge_llm(settings)), claims, sections)
+    took = time.perf_counter() - start
+    d = report.as_dict()
+    print(f"  agreement {d['agreement']:.3f}  Cohen's kappa {d['kappa']:.3f}  judge errors {d['judge_errors']}")
+    print(f"  catching unsupported claims: precision {d['unsupported_precision']:.3f}  recall {d['unsupported_recall']:.3f}")
+    for kind, v in d["by_kind"].items():
+        print(f"    {kind:<14} n={v['n']:<3} agreement {v['agreement']:.3f}")
+    for row in d["disagreements"]:
+        print(f"    disagree {row['id']} ({row['kind']}): human={row['human']} judge={row['judge']}  {row['reason']}")
+    print(f"  took {took:.0f}s")
+    out = RESULTS_DIR / "judge_calibration.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"judge_model": settings.judge_model, "judge_prompt_version": JUDGE_PROMPT_VERSION,
+                               **d}, indent=2) + "\n")
+    print(f"written to {os.path.relpath(out, PROJECT_ROOT)}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None, retriever_factory: Callable[[str, Settings], Retriever] = build_retriever) -> int:
     parser = argparse.ArgumentParser(prog="python -m pmrag.evaluate")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -158,9 +302,20 @@ def main(argv: Sequence[str] | None = None, retriever_factory: Callable[[str, Se
     r.add_argument("--k", type=int, default=None, help="cutoff K (default: TOP_K setting)")
     r.add_argument("--repeats", type=int, default=3, help="timed runs per question; median is kept")
     r.add_argument("--no-write", action="store_true", help="print only, do not write results/")
+    g = sub.add_parser("generation", help="answer with the LLM and judge faithfulness")
+    g.add_argument("--method", default="dense")
+    g.add_argument("--set", dest="set_name", choices=sorted(SETS), default="golden")
+    g.add_argument("--final", action="store_true", help="required to evaluate the holdout set")
+    g.add_argument("--k", type=int, default=None)
+    g.add_argument("--limit", type=int, default=0, help="only the first N questions; nothing is written")
+    sub.add_parser("judge-calibration", help="measure judge agreement with hand-labelled claims")
     args = parser.parse_args(argv)
 
     settings = Settings.from_env()
+    if args.command == "generation":
+        return run_generation(args, settings)
+    if args.command == "judge-calibration":
+        return run_judge_calibration(args, settings)
     questions = load_set(args.set_name, args.final)
     retriever = retriever_factory(args.method, settings)
     result = evaluate_retrieval(retriever, questions, k=args.k or settings.top_k, repeats=args.repeats)

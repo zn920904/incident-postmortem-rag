@@ -1,0 +1,39 @@
+{
+  "judge_model": "qwen2.5:7b",
+  "judge_prompt_version": "ee50e4c4af1e",
+  "n": 40,
+  "agreement": 1.0,
+  "kappa": 1.0,
+  "unsupported_precision": 1.0,
+  "unsupported_recall": 1.0,
+  "confusion": {
+    "human_supported_judge_supported": 22,
+    "human_supported_judge_unsupported": 0,
+    "human_unsupported_judge_supported": 0,
+    "human_unsupported_judge_unsupported": 18
+  },
+  "by_kind": {
+    "contradiction": {
+      "n": 8,
+      "agreement": 1.0
+    },
+    "not-mentioned": {
+      "n": 7,
+      "agreement": 1.0
+    },
+    "paraphrase": {
+      "n": 16,
+      "agreement": 1.0
+    },
+    "verbatim": {
+      "n": 6,
+      "agreement": 1.0
+    },
+    "wrong-number": {
+      "n": 3,
+      "agreement": 1.0
+    }
+  },
+  "judge_errors": 0,
+  "disagreements": []
+}
