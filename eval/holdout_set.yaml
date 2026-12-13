@@ -1,0 +1,132 @@
+# Holdout question set. Same format and rules as golden_set.yaml.
+#
+# Written and committed together with the golden set, before any retrieval code.
+# It is NOT used while choosing chunking, fusion weights, thresholds or top-K; it is
+# evaluated once at the end to check that improvements were not tuned to the golden set.
+
+questions:
+  - id: H-01
+    use_case: debug-symptom
+    question: >-
+      During a big sale, products show as sold out even though the warehouse still has
+      stock. What was the cause and fix last time?
+    expected_answer: >-
+      PM-001. inventory-sync was not idempotent: the broker redelivered order events whose
+      acknowledgement came after the 30-second visibility timeout, and two workers
+      committed decrements for the same order. Concurrency was set to 1 and a
+      reconciliation job restored stock; the permanent fix records processed event IDs in
+      the same transaction as the decrement.
+    relevant_sections: [PM-001#root-cause, PM-001#resolution]
+
+  - id: H-02
+    use_case: debug-symptom
+    question: >-
+      All storefronts return 502 right after a deploy, but every pod looks Ready in
+      Kubernetes. What was the cause before?
+    expected_answer: >-
+      PM-023. storefront-web renamed its health endpoint to /health/ready, but the load
+      balancer health check, defined in a separate repository, still used /healthz, which
+      returned 404, so the load balancer removed every backend. The rollout only watched
+      Kubernetes readiness, so it did not stop.
+    relevant_sections: [PM-023#summary, PM-023#root-cause]
+
+  - id: H-03
+    use_case: debug-symptom
+    question: >-
+      Merchants say yesterday's export download links return 404, and there are no
+      application errors. What happened last time and how was it fixed?
+    expected_answer: >-
+      PM-012. A lifecycle rule meant for temporary uploads was recreated in Terraform with
+      an empty prefix, so it expired every object in the export bucket after 1 day, and
+      versioning was off. The rule was disabled and recreated with the correct prefix,
+      versioning was enabled, and deleted exports were regenerated.
+    relevant_sections: [PM-012#root-cause, PM-012#resolution]
+
+  - id: H-04
+    use_case: debug-error
+    question: >-
+      Right after a config push, many API integrations start getting HTTP 429. What
+      caused this before?
+    expected_answer: >-
+      PM-011. The rate limit config file was regenerated from a template that had no
+      overrides, so the push replaced the whole document and deleted 140 per-merchant
+      override lines; the reviewer missed the deletion because the diff collapsed it, and
+      config-service applied the change to all gateways at once.
+    relevant_sections: [PM-011#root-cause]
+
+  - id: H-05
+    use_case: debug-symptom
+    question: >-
+      auth-service CPU is pegged and login latency is above 10 seconds, with thousands of
+      login attempts per second from many different IP addresses. What did we do last
+      time?
+    expected_answer: >-
+      PM-029, a credential stuffing attack. Per-IP rate limits were ineffective and bcrypt
+      made each attempt expensive. A bot challenge was enabled at the CDN, rate limits
+      per username and device fingerprint were added, and unknown usernames are rejected
+      with a cheap check before password verification.
+    relevant_sections: [PM-029#root-cause, PM-029#resolution]
+
+  - id: H-06
+    use_case: debug-symptom
+    question: >-
+      Some merchants received two invoices for the same month. What caused it before and
+      what was changed?
+    expected_answer: >-
+      PM-010. The invoicing job was scheduled at 01:30 local time, which occurred twice
+      when daylight saving time ended, and billing-service had no uniqueness constraint
+      on merchant and billing period. All scheduler jobs moved to UTC and a unique
+      constraint on (merchant_id, billing_period) was added.
+    relevant_sections: [PM-010#root-cause, PM-010#resolution]
+
+  - id: H-07
+    use_case: pattern
+    question: Which incidents were caused by an expired TLS certificate?
+    expected_answer: >-
+      PM-005, an internal mTLS certificate between api-gateway and auth-service whose
+      automatic renewal had been failing; and PM-022, a manually managed public
+      certificate on the webhooks domain at the CDN.
+    relevant_sections: [PM-005#summary, PM-022#summary]
+
+  - id: H-08
+    use_case: change-risk
+    question: >-
+      We are about to upgrade a Kubernetes node pool. What went wrong during a previous
+      node pool upgrade?
+    expected_answer: >-
+      PM-019. The upgrade setting, copied from staging, drained 10 nodes at once, and services had no PodDisruptionBudget, so all checkout-api replicas,
+      packed onto drained nodes, were evicted together.
+    relevant_sections: [PM-019#root-cause]
+
+  - id: H-09
+    use_case: history
+    question: What incidents has payments-gateway been involved in?
+    expected_answer: >-
+      PM-006, duplicate card charges from retries without idempotency keys; and PM-015, a
+      card processor outage that exhausted payments-gateway's shared thread pool and
+      blocked all payment methods.
+    relevant_sections: [PM-006#summary, PM-015#summary]
+
+  - id: H-10
+    use_case: debug-symptom
+    question: >-
+      The merchant dashboard is missing recent orders and read replica lag keeps growing.
+      What caused this last time?
+    expected_answer: >-
+      PM-025. A new reporting ETL query filtered on date_trunc of created_at, so it could
+      not use the index and did a sequential scan; in production it took about 14 minutes
+      and overlapped with the next run, and long-running queries also delayed WAL replay
+      on the replica.
+    relevant_sections: [PM-025#root-cause]
+
+  - id: H-11
+    use_case: negative
+    question: Has a database client TLS certificate ever expired and broken connections?
+    expected_answer: No post-mortem describes an expired database client certificate.
+    relevant_sections: []
+
+  - id: H-12
+    use_case: negative
+    question: Did a wrong DNS record for the email domain ever stop emails from being delivered?
+    expected_answer: No post-mortem describes a DNS record problem for the email domain.
+    relevant_sections: []

@@ -1,0 +1,334 @@
+# Golden question set. Frozen: see eval/README.md before changing anything here.
+#
+# Each question is phrased the way an engineer would ask it, grouped by use case.
+# relevant_sections lists the sections that must be read to give expected_answer
+# (minimal covering set). An empty list means the corpus has no answer.
+
+questions:
+  # ------------------------------------------------------------ on-call: symptoms
+  - id: G-01
+    use_case: debug-symptom
+    question: >-
+      Pods of a JVM service keep restarting with OOMKilled, but the application logs
+      show no OutOfMemoryError. Have we seen this before, and what was the cause and fix?
+    expected_answer: >-
+      Yes, PM-008 (search-service). A new suggestion cache had no size limit and grew
+      without bound. The JVM heap was a fixed -Xmx of 3.5 GiB inside a 4 GiB container,
+      leaving only 512 MiB for non-heap memory, so the kernel OOM killer killed the
+      container before the JVM could raise an OutOfMemoryError. The fix was a bounded
+      LRU cache (50,000 entries, 10-minute TTL) and sizing the heap with
+      -XX:MaxRAMPercentage=70 instead of a fixed -Xmx.
+    relevant_sections: [PM-008#root-cause, PM-008#resolution]
+
+  - id: G-02
+    use_case: debug-symptom
+    question: >-
+      Kafka consumer lag keeps growing and adding more consumers made it worse. What
+      caused this last time and how was it fixed?
+    expected_answer: >-
+      PM-007 (ledger-service). A new per-message enrichment call made a batch of 500
+      records take up to 5 minutes, exceeding max.poll.interval.ms (300000), so consumers
+      were removed from the group and the group rebalanced continuously; more consumers
+      meant more rebalances. The fix reduced max.poll.records from 500 to 50, cached the
+      enrichment results, and switched to cooperative sticky assignment.
+    relevant_sections: [PM-007#root-cause, PM-007#resolution]
+
+  - id: G-03
+    use_case: debug-symptom
+    question: >-
+      Merchants are being logged out of the dashboard at random. Has this happened
+      before, and what was the cause and fix?
+    expected_answer: >-
+      Yes, PM-017. Large report previews were cached in the same Redis instance as
+      sessions; when it hit maxmemory, the allkeys-lru policy evicted session keys. The
+      fix moved previews to a separate cache cluster and set the session instance to
+      noeviction so that writes fail loudly instead of sessions disappearing.
+    relevant_sections: [PM-017#root-cause, PM-017#resolution]
+
+  - id: G-04
+    use_case: debug-symptom
+    question: >-
+      Every deploy of a service causes a burst of 5xx errors for about two minutes that
+      then goes away by itself. What caused this pattern before?
+    expected_answer: >-
+      PM-018 (catalog-api). Shared Helm chart 3.0 generated the readiness probe only
+      when the container port was named http; catalog-api named its port web, so it had
+      no readiness probe and Kubernetes considered each container ready as soon as it
+      started.
+    relevant_sections: [PM-018#root-cause]
+
+  - id: G-05
+    use_case: debug-symptom
+    question: >-
+      p99 latency on the API gateway spikes even though average CPU usage is only about
+      a third of the limit. What was the cause and what did we change?
+    expected_answer: >-
+      PM-021. The CPU limit is enforced by the CFS quota in 100 ms periods; bursts of work
+      used the quota early in each period and the process was throttled for the rest of
+      it, which averages hide. The CPU limit was removed for api-gateway while keeping CPU
+      requests, latency-sensitive services may opt out of limits, and a throttling alert
+      was added.
+    relevant_sections: [PM-021#root-cause, PM-021#resolution]
+
+  - id: G-06
+    use_case: debug-symptom
+    question: >-
+      About one in eight logins fails with "token used before issued", and retrying
+      usually works. What was behind this last time?
+    expected_answer: >-
+      PM-028. One Kubernetes node's clock drifted behind real time because its time
+      synchronisation daemon had crashed after a package update and had no restart
+      policy. auth-service pods on that node saw token iat and nbf claims beyond the
+      60-second leeway and rejected them.
+    relevant_sections: [PM-028#root-cause]
+
+  - id: G-07
+    use_case: debug-symptom
+    question: >-
+      Products added yesterday do not show up in search results, but the nightly reindex
+      job reports success. What happened when we saw this before?
+    expected_answer: >-
+      PM-030. The reindex alias swap failed because the mapping template used by the job
+      lacked the new merchant_tier field; the script caught the exception, logged it as a
+      warning and exited successfully, so search kept serving the old index while
+      incremental updates went only to the new, unserved index.
+    relevant_sections: [PM-030#root-cause]
+
+  - id: G-08
+    use_case: debug-symptom
+    question: >-
+      Webhook deliveries for all merchants are delayed by tens of minutes, and almost all
+      delivery workers are busy with requests to one host. What was the cause and fix?
+    expected_answer: >-
+      PM-027. Deliveries came from one FIFO queue served by a shared worker pool with
+      no per-destination concurrency limit and a 30-second timeout, so one slow,
+      high-volume merchant endpoint blocked everyone. The fix limits concurrency per
+      destination host to 4, uses per-merchant queues with fair scheduling, and puts
+      endpoints that keep timing out into an exponential backoff state.
+    relevant_sections: [PM-027#root-cause, PM-027#resolution]
+
+  - id: G-09
+    use_case: debug-symptom
+    question: >-
+      A planned database failover finished in seconds, but applications still could not
+      connect for over 20 minutes afterwards. What went wrong and how was it fixed?
+    expected_answer: >-
+      PM-020. About 300 pods reconnected at once in a tight loop without backoff or
+      jitter (about 6,000 attempts per second against max_client_conn of 5,000), and TLS
+      handshakes saturated PgBouncer CPU. Recovery came from scaling down and enabling
+      exponential backoff with jitter (base 200 ms, maximum 10 s); the client library now
+      backs off by default and PgBouncer capacity was doubled.
+    relevant_sections: [PM-020#root-cause, PM-020#resolution]
+
+  # ------------------------------------------------------------ on-call: error messages
+  - id: G-10
+    use_case: debug-error
+    question: >-
+      api-gateway logs show "x509: certificate has expired or is not yet valid" on calls
+      to auth-service. Why did this happen last time and how did we recover?
+    expected_answer: >-
+      PM-005. cert-manager renewal had been failing because a staging job
+      used up the internal CA issuer's shared rate limit, and nothing alerted on the
+      failed renewals. Recovery was issuing a certificate manually,
+      stopping the staging job, and adding per-namespace rate limits on the issuer.
+    relevant_sections: [PM-005#root-cause, PM-005#resolution]
+
+  - id: G-11
+    use_case: debug-error
+    question: >-
+      Our service gets "ERR max number of clients reached" from Redis during a traffic
+      spike. What was the cause and fix last time?
+    expected_answer: >-
+      PM-003. checkout-api autoscaled to 64 pods, each with a Redis pool_size of 150, so
+      connections exceeded maxclients=10000. The HPA maximum was capped at 32 as a
+      mitigation, pool_size was reduced to 40, and a CI check now keeps replicas times
+      pool size below 60% of maxclients.
+    relevant_sections: [PM-003#root-cause, PM-003#resolution]
+
+  - id: G-12
+    use_case: debug-error
+    question: >-
+      The gateway is suddenly rejecting tokens with "kid not found". Have we seen this,
+      and what is the right fix?
+    expected_answer: >-
+      PM-016. A signing key rotation published only the new key, switched signing and
+      removed the old key at the same moment, without waiting for verifiers' JWKS caches
+      to pick up the new key. The fix was to publish both keys; rotation now has three phases: publish
+      and wait twice the JWKS cache TTL, activate, and retire the old key after the
+      24-hour maximum token lifetime.
+    relevant_sections: [PM-016#root-cause, PM-016#resolution]
+
+  - id: G-13
+    use_case: debug-error
+    question: >-
+      The node kernel log says "nf_conntrack: table full, dropping packet" and services
+      randomly fail DNS lookups. What was the cause and fix?
+    expected_answer: >-
+      PM-009. The default ndots:5 made each external lookup try every search domain for A
+      and AAAA records (about 10 queries per name), and UDP DNS flows filled the node
+      conntrack table. The fix raised nf_conntrack_max on all nodes, set ndots:2 for
+      services with heavy external traffic, and deployed NodeLocal DNSCache.
+    relevant_sections: [PM-009#root-cause, PM-009#resolution]
+
+  - id: G-14
+    use_case: debug-error
+    question: >-
+      PostgreSQL writes fail with "No space left on device" and the pg_wal directory is
+      huge. What caused this before and what did we do?
+    expected_answer: >-
+      PM-002. An inactive logical replication slot (cdc_analytics_v1) left behind when the
+      CDC pipeline was replaced forced the primary to retain WAL, with
+      max_slot_wal_keep_size unset. The orphaned slot was dropped, and
+      max_slot_wal_keep_size was set to 200 GB.
+    relevant_sections: [PM-002#root-cause, PM-002#resolution]
+
+  # ------------------------------------------------------------ post-mortem review: patterns
+  - id: G-15
+    use_case: pattern
+    question: >-
+      Which incidents were caused by retrying a non-idempotent operation after a
+      timeout?
+    expected_answer: >-
+      PM-006, where charge requests were retried without an idempotency key after the
+      client timeout was lowered to 5 seconds, causing duplicate card charges; and PM-013,
+      where notification-service retried email sends after a 10-second client timeout
+      without a deduplication ID, so each timed-out request still produced an email.
+    relevant_sections: [PM-006#root-cause, PM-013#root-cause]
+
+  - id: G-16
+    use_case: pattern
+    question: >-
+      Which incidents happened because one slow dependency or tenant used up a shared
+      pool of threads or workers?
+    expected_answer: >-
+      PM-015, where a hanging card processor occupied all 200 threads of payments-gateway's
+      shared pool and blocked other payment methods; and PM-027, where one slow, high-volume
+      merchant webhook endpoint occupied webhook-dispatcher's shared worker pool.
+    relevant_sections: [PM-015#root-cause, PM-027#root-cause]
+
+  - id: G-17
+    use_case: pattern
+    question: Which incidents were caused by a time or clock problem?
+    expected_answer: >-
+      PM-010, where a local-time cron schedule at 01:30 ran twice when daylight saving
+      time ended and produced duplicate invoices; and PM-028, where one node's clock
+      drifted beyond the 60-second validation leeway and tokens were rejected.
+    relevant_sections: [PM-010#root-cause, PM-028#root-cause]
+
+  # ------------------------------------------------------------ post-mortem review: open items
+  - id: G-18
+    use_case: open-actions
+    question: >-
+      Which action items from the incident where the orders database ran out of disk are
+      still open?
+    expected_answer: >-
+      Two items from PM-002 are open: disk growth-rate alerting (predicted full within 4
+      hours) instead of only a static 90% threshold, and a decommission checklist for CDC
+      consumers that includes dropping their replication slots.
+    relevant_sections: [PM-002#action-items]
+
+  - id: G-19
+    use_case: open-actions
+    question: >-
+      What follow-up work from the duplicate card charges incident has not been done
+      yet?
+    expected_answer: >-
+      One item from PM-006 is open: a contract test against the processor sandbox for
+      retry behaviour.
+    relevant_sections: [PM-006#action-items]
+
+  # ------------------------------------------------------------ change risk
+  - id: G-20
+    use_case: change-risk
+    question: >-
+      We plan to add a CHECK constraint to a large table. What went wrong when we did
+      something similar, and how should we do it safely?
+    expected_answer: >-
+      In PM-014 a CHECK constraint added without NOT VALID validated every row of the
+      orders table while holding an ACCESS EXCLUSIVE lock, with no lock_timeout, blocking
+      checkout. Do it in steps: add the column, add the constraint NOT VALID, then run
+      VALIDATE CONSTRAINT; set lock_timeout (3s) and statement_timeout, and schedule
+      migrations on tables over 10 million rows.
+    relevant_sections: [PM-014#root-cause, PM-014#resolution]
+
+  - id: G-21
+    use_case: change-risk
+    question: >-
+      We want to raise the DNS TTL on the API hostname to save on query costs. Has a TTL
+      change caused problems before?
+    expected_answer: >-
+      Yes, PM-026. The record's TTL had been raised from 60 to 3,600 seconds to reduce
+      DNS query costs, but the failover runbook still assumed 60 seconds, so a regional
+      failover took far longer than planned. The TTL was set back to 60 seconds and
+      documented as a failover requirement.
+    relevant_sections: [PM-026#root-cause, PM-026#resolution]
+
+  - id: G-22
+    use_case: change-risk
+    question: >-
+      Before we lower an HTTP client timeout to cut tail latency, which past incidents
+      should we know about?
+    expected_answer: >-
+      PM-006: lowering the payments-gateway client timeout from 30 s to 5 s made retries
+      fire on slow processor responses, and without idempotency keys this caused
+      duplicate charges. PM-013 shows the same timeout-then-retry problem for email
+      sends. Lower timeouts only when retried calls are idempotent.
+    relevant_sections: [PM-006#root-cause, PM-013#root-cause]
+
+  # ------------------------------------------------------------ onboarding: history
+  - id: G-23
+    use_case: history
+    question: What incidents has the orders database had?
+    expected_answer: >-
+      PM-002 (the primary ran out of disk because of WAL retained for an abandoned
+      replication slot), PM-014 (a schema migration locked the orders table), PM-020 (a
+      connection storm after failover exhausted PgBouncer), and PM-025 (a reporting ETL
+      overloaded the read replica and caused replication lag).
+    relevant_sections: [PM-002#summary, PM-014#summary, PM-020#summary, PM-025#summary]
+
+  - id: G-24
+    use_case: history
+    question: Which incidents involved Kafka, and what happened in each?
+    expected_answer: >-
+      PM-007, where ledger-service consumers kept rebalancing, lag grew to 2.1 million
+      messages and merchant balances were delayed by more than three hours; and PM-024,
+      where retention on the audit.events topic was mistakenly set to one hour and events
+      were deleted before the paused audit-log consumer could read them.
+    relevant_sections: [PM-007#summary, PM-024#summary]
+
+  # ------------------------------------------------------------ not in the corpus
+  - id: G-25
+    use_case: negative
+    question: Have we ever had an outage because a domain name registration expired?
+    expected_answer: No post-mortem describes an expired domain registration.
+    relevant_sections: []
+
+  - id: G-26
+    use_case: negative
+    question: Was there an incident where restoring a database backup failed?
+    expected_answer: No post-mortem describes a failed backup restore.
+    relevant_sections: []
+
+  - id: G-27
+    use_case: negative
+    question: What caused the incident where the mobile app crashed on startup?
+    expected_answer: No post-mortem describes a mobile app crash.
+    relevant_sections: []
+
+  - id: G-28
+    use_case: negative
+    question: Has a Kubernetes control plane or etcd failure ever caused an outage?
+    expected_answer: No post-mortem describes a control plane or etcd failure.
+    relevant_sections: []
+
+  - id: G-29
+    use_case: negative
+    question: Did a DDoS attack on the CDN ever take the storefronts offline?
+    expected_answer: No post-mortem describes a DDoS attack on the CDN.
+    relevant_sections: []
+
+  - id: G-30
+    use_case: negative
+    question: Did a GraphQL schema change ever break partner integrations?
+    expected_answer: No post-mortem describes a GraphQL schema change.
+    relevant_sections: []

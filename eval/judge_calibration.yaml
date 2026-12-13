@@ -1,0 +1,94 @@
+# Judge calibration set. Frozen: see eval/README.md.
+#
+# Each claim is labelled by hand as supported or not by the text of ONE section.
+# The LLM judge sees the same claim and section; agreement with these labels measures
+# how far its faithfulness scores can be trusted.
+#
+# kind:
+#   verbatim       states what the section says, in nearly the same words  (supported)
+#   paraphrase     states what the section says, in different words        (supported)
+#   wrong-number   the section gives a different number or unit            (not supported)
+#   contradiction  the section says the opposite or names another cause    (not supported)
+#   not-mentioned  plausible, but the section does not say it              (not supported)
+
+claims:
+  - {id: C-01, section: PM-003#root-cause, supported: true, kind: verbatim,
+     claim: "Each checkout-api pod opened its own Redis connection pool with pool_size=150."}
+  - {id: C-02, section: PM-003#root-cause, supported: true, kind: paraphrase,
+     claim: "At 64 pods the connection pools needed about 9,600 connections, which together with other services exceeded the Redis client limit."}
+  - {id: C-03, section: PM-003#root-cause, supported: false, kind: wrong-number,
+     claim: "Each checkout-api pod opened 40 Redis connections, which exceeded maxclients."}
+  - {id: C-04, section: PM-003#resolution, supported: true, kind: verbatim,
+     claim: "The HPA maximum was capped at 32 as a mitigation."}
+  - {id: C-05, section: PM-003#resolution, supported: false, kind: not-mentioned,
+     claim: "Redis maxclients was raised to 20,000 to fix the problem."}
+  - {id: C-06, section: PM-002#root-cause, supported: true, kind: paraphrase,
+     claim: "WAL kept growing because a logical replication slot whose consumer had been stopped was never dropped."}
+  - {id: C-07, section: PM-002#root-cause, supported: true, kind: paraphrase,
+     claim: "The orphaned slot was left behind when the analytics team replaced its change-data-capture pipeline."}
+  - {id: C-08, section: PM-002#root-cause, supported: false, kind: contradiction,
+     claim: "max_slot_wal_keep_size was set to 200 GB when the disk filled up."}
+  - {id: C-09, section: PM-002#root-cause, supported: false, kind: contradiction,
+     claim: "The disk filled up because the morning batch import wrote too much table data."}
+  - {id: C-10, section: PM-005#root-cause, supported: true, kind: paraphrase,
+     claim: "Renewal failed because a staging job used up the internal CA issuer's rate limit."}
+  - {id: C-11, section: PM-005#root-cause, supported: false, kind: contradiction,
+     claim: "Renewal failed because the internal CA's root certificate had expired."}
+  - {id: C-12, section: PM-005#root-cause, supported: true, kind: verbatim,
+     claim: "cert-manager attempts renewal 15 days before expiry."}
+  - {id: C-13, section: PM-006#root-cause, supported: true, kind: paraphrase,
+     claim: "Duplicate charges happened because charge requests were retried without an idempotency key."}
+  - {id: C-14, section: PM-006#root-cause, supported: false, kind: contradiction,
+     claim: "The card processor did not support idempotency keys."}
+  - {id: C-15, section: PM-006#root-cause, supported: true, kind: paraphrase,
+     claim: "With a 5-second timeout, slow processor responses triggered retries while the first request was still being processed."}
+  - {id: C-16, section: PM-007#root-cause, supported: true, kind: paraphrase,
+     claim: "A batch of 500 records could take up to 5 minutes, longer than max.poll.interval.ms."}
+  - {id: C-17, section: PM-007#root-cause, supported: false, kind: not-mentioned,
+     claim: "The rebalances started because a Kafka broker ran out of disk space."}
+  - {id: C-18, section: PM-007#resolution, supported: true, kind: verbatim,
+     claim: "max.poll.records was reduced to 50."}
+  - {id: C-19, section: PM-007#resolution, supported: false, kind: not-mentioned,
+     claim: "max.poll.interval.ms was increased to 15 minutes."}
+  - {id: C-20, section: PM-008#root-cause, supported: true, kind: paraphrase,
+     claim: "The kernel OOM killer terminated the container before the JVM could throw an OutOfMemoryError."}
+  - {id: C-21, section: PM-008#root-cause, supported: false, kind: wrong-number,
+     claim: "The container memory limit was 8 GiB."}
+  - {id: C-22, section: PM-008#resolution, supported: true, kind: paraphrase,
+     claim: "The cache was rebuilt as an LRU cache holding at most 50,000 entries, each expiring after 10 minutes."}
+  - {id: C-23, section: PM-009#root-cause, supported: true, kind: paraphrase,
+     claim: "Because of ndots:5, a single external name lookup could become about ten DNS queries."}
+  - {id: C-24, section: PM-009#root-cause, supported: false, kind: not-mentioned,
+     claim: "CoreDNS pods crashed because they ran out of memory."}
+  - {id: C-25, section: PM-014#root-cause, supported: true, kind: paraphrase,
+     claim: "Adding the CHECK constraint without NOT VALID validated every row while the ACCESS EXCLUSIVE lock was held."}
+  - {id: C-26, section: PM-014#root-cause, supported: false, kind: contradiction,
+     claim: "The migration had a lock_timeout of 3 seconds, but it was ignored."}
+  - {id: C-27, section: PM-016#root-cause, supported: true, kind: paraphrase,
+     claim: "The rotation job published the new key, switched signing and removed the old key all in one step."}
+  - {id: C-28, section: PM-016#root-cause, supported: false, kind: not-mentioned,
+     claim: "The old signing key was removed because it had been compromised."}
+  - {id: C-29, section: PM-017#root-cause, supported: true, kind: paraphrase,
+     claim: "Session keys could be evicted because the instance used the allkeys-lru policy."}
+  - {id: C-30, section: PM-017#root-cause, supported: false, kind: wrong-number,
+     claim: "Each report preview was about 2 KB, the same size as a session."}
+  - {id: C-31, section: PM-020#root-cause, supported: true, kind: paraphrase,
+     claim: "Pods retried connecting in a tight loop with no delay or jitter."}
+  - {id: C-32, section: PM-020#root-cause, supported: false, kind: not-mentioned,
+     claim: "Promoting the standby database took 23 minutes."}
+  - {id: C-33, section: PM-021#root-cause, supported: true, kind: verbatim,
+     claim: "The CPU limit had been added by a cluster-wide policy six months earlier."}
+  - {id: C-34, section: PM-021#root-cause, supported: false, kind: contradiction,
+     claim: "The gateway was throttled because its average CPU usage was above 90%."}
+  - {id: C-35, section: PM-026#root-cause, supported: true, kind: verbatim,
+     claim: "The record's TTL had been raised from 60 to 3,600 seconds to reduce DNS query costs."}
+  - {id: C-36, section: PM-026#root-cause, supported: false, kind: contradiction,
+     claim: "The cloud provider raised the record's TTL without notice."}
+  - {id: C-37, section: PM-027#root-cause, supported: true, kind: paraphrase,
+     claim: "There was no limit on how many concurrent requests could go to one destination host."}
+  - {id: C-38, section: PM-028#summary, supported: false, kind: contradiction,
+     claim: "The node's system clock was running 94 seconds ahead of real time."}
+  - {id: C-39, section: PM-030#root-cause, supported: true, kind: paraphrase,
+     claim: "The reindex script logged the alias swap error as a warning and still exited successfully."}
+  - {id: C-40, section: PM-030#root-cause, supported: false, kind: not-mentioned,
+     claim: "The alias swap failed because the search cluster ran out of disk space."}

@@ -7,7 +7,7 @@ ifeq ($(UNAME_S),Linux)
 TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
 endif
 
-.PHONY: install test hygiene check-env corpus
+.PHONY: install test hygiene check-env corpus freeze
 
 install:  ## Install torch, then pinned runtime and dev dependencies
 	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
@@ -24,3 +24,6 @@ check-env:  ## Print library versions and check that Ollama and the required mod
 
 corpus:  ## Validate the post-mortem corpus and print statistics
 	$(PYTHON) -m pmrag.corpus
+
+freeze:  ## Re-fingerprint the frozen evaluation sets (only for a deliberate, logged change)
+	$(PYTHON) scripts/freeze_eval_sets.py
