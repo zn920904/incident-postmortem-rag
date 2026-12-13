@@ -51,6 +51,24 @@ def test_parse_json_object_tolerates_fences_and_noise():
     assert parse_json_object("[1, 2]") is None
 
 
+def test_extractor_receives_the_question():
+    class Recorder(RoutingLLM):
+        def complete(self, system, user, json_mode=False):
+            if system == EXTRACT_SYSTEM:
+                self.extract_user = user
+            return super().complete(system, user, json_mode)
+
+    llm = Recorder([json.dumps({"claims": ["PM-015 was caused by a shared pool"]})], [verdicts(True)])
+    Judge(llm).faithfulness("PM-015 and PM-027.", "ctx", question="Which incidents exhausted a shared pool?")
+    assert llm.calls == ["extract", "verify"]
+    assert "Question:\nWhich incidents exhausted a shared pool?" in llm.extract_user
+    assert llm.extract_user.endswith("Answer:\nPM-015 and PM-027.")
+
+
+def test_extract_prompt_forbids_claims_about_citations():
+    assert "Never write claims about citations" in EXTRACT_SYSTEM
+
+
 def test_faithfulness_counts_supported_claims():
     llm = RoutingLLM([json.dumps({"claims": ["c1", "c2", "c3", "c4"]})], [verdicts(True, True, False, True)])
     result = Judge(llm).faithfulness("answer", "context")

@@ -1,6 +1,6 @@
 {
   "judge_model": "qwen2.5:7b",
-  "judge_prompt_version": "ee50e4c4af1e",
+  "verify_prompt_version": "5c738f28f7b0",
   "n": 40,
   "agreement": 1.0,
   "kappa": 1.0,

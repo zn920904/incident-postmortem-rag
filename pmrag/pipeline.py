@@ -83,9 +83,25 @@ def parse_citations(text: str) -> list[str]:
     return found
 
 
+NOT_FOUND = re.compile(
+    r"could not find|can ?not find|no (?:mention|indication|information|record|post-?mortem|incident)s?\b"
+    r"|(?:is|are) not mentioned|does not (?:mention|contain|describe)|do not (?:mention|contain|describe)"
+)
+SHORT_ANSWER_WORDS = 40
+
+
 def is_refusal(text: str) -> bool:
+    """The fixed refusal sentence anywhere, or a short answer whose first sentence says the
+    post-mortems do not contain the answer ("There is no mention of ... in the context").
+
+    The model sometimes paraphrases the refusal sentence; counting only the exact sentence
+    scored correct refusals as answers. Longer answers that mention missing details in
+    passing are not refusals."""
     normalized = " ".join(text.lower().split())
-    return "could not find this in the post-mortems" in normalized
+    if "could not find this in the post-mortems" in normalized:
+        return True
+    first_sentence = re.split(r"(?<=[.!?])\s", normalized, maxsplit=1)[0]
+    return len(normalized.split()) <= SHORT_ANSWER_WORDS and bool(NOT_FOUND.search(first_sentence))
 
 
 class RAGPipeline:

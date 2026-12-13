@@ -208,7 +208,7 @@ def evaluate_generation(pipeline, judge, questions: Sequence[Question], progress
         start = time.perf_counter()
         ans = pipeline.answer(q.question)
         context = "\n\n".join(b.render() for b in ans.context)
-        faith = None if ans.refused else judge.faithfulness(ans.text, context)
+        faith = None if ans.refused else judge.faithfulness(ans.text, context, question=q.question)
         row = {
             "id": q.id,
             "use_case": q.use_case,
@@ -282,7 +282,7 @@ def print_generation_summary(result: dict) -> None:
 
 def run_generation(args, settings: Settings) -> int:
     from pmrag.corpus import load_corpus
-    from pmrag.judge import JUDGE_PROMPT_VERSION, Judge
+    from pmrag.judge import JUDGE_PROMPT_VERSION, VERIFY_PROMPT_VERSION, Judge
     from pmrag.llm import generator_llm, judge_llm
     from pmrag.pipeline import PROMPT_VERSION, RAGPipeline
 
@@ -291,7 +291,9 @@ def run_generation(args, settings: Settings) -> int:
         questions = questions[: args.limit]
     docs = load_corpus(settings.data_dir, PROJECT_ROOT)
     k = args.k or settings.top_k
-    pipeline = RAGPipeline(build_retriever(args.method, settings), generator_llm(settings), docs, k=k)
+    # Generation is never cached here: its latency is a reported metric. Judge calls are
+    # cached, so an interrupted run resumes without repeating them.
+    pipeline = RAGPipeline(build_retriever(args.method, settings), generator_llm(settings, cache=False), docs, k=k)
     judge = Judge(judge_llm(settings))
     print(f"answering {len(questions)} questions with {settings.gen_model}, judging with {settings.judge_model}")
     result = {
@@ -302,6 +304,7 @@ def run_generation(args, settings: Settings) -> int:
         "judge_model": settings.judge_model,
         "prompt_version": PROMPT_VERSION,
         "judge_prompt_version": JUDGE_PROMPT_VERSION,
+        "verify_prompt_version": VERIFY_PROMPT_VERSION,
         **evaluate_generation(pipeline, judge, questions),
     }
     print_generation_summary(result)
@@ -318,7 +321,7 @@ def run_generation(args, settings: Settings) -> int:
 def run_judge_calibration(args, settings: Settings) -> int:
     from pmrag.corpus import load_corpus
     from pmrag.golden import load_claims, section_index
-    from pmrag.judge import JUDGE_PROMPT_VERSION, Judge, calibrate
+    from pmrag.judge import VERIFY_PROMPT_VERSION, Judge, calibrate
     from pmrag.llm import judge_llm
 
     claims = load_claims(EVAL_DIR / "judge_calibration.yaml")
@@ -337,10 +340,14 @@ def run_judge_calibration(args, settings: Settings) -> int:
     print(f"  took {took:.0f}s")
     out = RESULTS_DIR / "judge_calibration.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"judge_model": settings.judge_model, "judge_prompt_version": JUDGE_PROMPT_VERSION,
+    out.write_text(json.dumps({"judge_model": settings.judge_model, "verify_prompt_version": VERIFY_PROMPT_VERSION,
                                **d}, indent=2) + "\n")
     print(f"written to {os.path.relpath(out, PROJECT_ROOT)}")
     return 0
+
+
+def _ratio(x: float) -> str:
+    return "<0.1x" if x < 0.1 else f"{x:.1f}x"
 
 
 def compare_table(results: Sequence[dict]) -> str:
@@ -363,7 +370,7 @@ def compare_table(results: Sequence[dict]) -> str:
         lines.append(
             f"| {r['method']} | {o[f'recall@{k}']:.3f} | {o[f'hit@{k}']:.3f} | {o['top1_hits']}/{o['n']} | "
             f"{o['mrr']:.3f} | {o[f'ndcg@{k}']:.3f} | {lat['p50']:.1f} | {lat['p95']:.1f} | "
-            f"{lat['p50'] / base_p50:.1f}x |"
+            f"{_ratio(lat['p50'] / base_p50)} |"
         )
     use_cases = sorted({uc for r in results for uc in r["by_use_case"]})
     lines += ["", f"## Recall@{k} by use case", "",

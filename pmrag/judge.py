@@ -31,13 +31,17 @@ EXTRACT_SYSTEM = """You split an answer into atomic factual claims for fact-chec
 Rules:
 - Each claim is one short, standalone sentence that can be checked on its own.
 - Replace pronouns with the names they refer to.
-- Ignore citation markers such as [PM-008#root-cause].
+- Use the question only to make short answers explicit. For example, if the question asks
+  "Which incidents were caused by X?" and the answer is "PM-015 and PM-027", the claims are
+  "PM-015 was caused by X" and "PM-027 was caused by X".
+- Never write claims about citations, section IDs or where information comes from; ignore
+  markers such as [PM-008#root-cause] completely.
 - Do not add anything that the answer does not say.
 - If the answer only says that the information could not be found, return no claims.
 
 Reply with JSON only: {"claims": ["...", "..."]}"""
 
-EXTRACT_USER = "Answer:\n{answer}"
+EXTRACT_USER = "Question:\n{question}\n\nAnswer:\n{answer}"
 
 VERIFY_SYSTEM = """You check claims against a context, strictly.
 
@@ -57,7 +61,9 @@ CLAIMS:
 {claims}"""
 
 RETRY_NOTE = "\n\nYour previous reply was not valid JSON in the required format. Reply with JSON only."
-JUDGE_PROMPT_VERSION = sha256("\n".join([EXTRACT_SYSTEM, EXTRACT_USER, VERIFY_SYSTEM, VERIFY_USER]))[:12]
+EXTRACT_PROMPT_VERSION = sha256(EXTRACT_SYSTEM + "\n" + EXTRACT_USER)[:12]
+VERIFY_PROMPT_VERSION = sha256(VERIFY_SYSTEM + "\n" + VERIFY_USER)[:12]  # the only prompt calibration uses
+JUDGE_PROMPT_VERSION = sha256(EXTRACT_PROMPT_VERSION + VERIFY_PROMPT_VERSION)[:12]
 
 
 @dataclass
@@ -109,9 +115,10 @@ class Judge:
     def __init__(self, llm: LLM) -> None:
         self.llm = llm
 
-    def extract_claims(self, answer: str) -> list[str] | None:
+    def extract_claims(self, answer: str, question: str = "") -> list[str] | None:
         """Claims in the answer, or None if the judge never produced valid JSON."""
-        raw = _ask_json(self.llm, EXTRACT_SYSTEM, EXTRACT_USER.format(answer=answer), "claims")
+        user = EXTRACT_USER.format(question=question or "(not given)", answer=answer)
+        raw = _ask_json(self.llm, EXTRACT_SYSTEM, user, "claims")
         if raw is None:
             return None
         return [" ".join(str(c).split()) for c in raw if str(c).strip()]
@@ -136,8 +143,8 @@ class Judge:
                 verdicts.append(ClaimVerdict(claim, v["supported"], str(v.get("reason", ""))))
         return verdicts
 
-    def faithfulness(self, answer: str, context: str) -> Faithfulness:
-        claims = self.extract_claims(answer)
+    def faithfulness(self, answer: str, context: str, question: str = "") -> Faithfulness:
+        claims = self.extract_claims(answer, question)
         if claims is None:
             return Faithfulness([ClaimVerdict(answer, False, "claim extraction failed", judge_error=True)])
         return Faithfulness(self.verify(claims, context))

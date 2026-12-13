@@ -53,6 +53,29 @@ def test_refusal_detection():
     assert not is_refusal("PM-008 was caused by an unbounded cache [PM-008#root-cause].")
 
 
+@pytest.mark.parametrize("text", [
+    # paraphrased refusals produced by the generator on negative questions (G-26, G-28)
+    "There is no mention of restoring a database backup failing in the provided context.",
+    "There is no indication in the post-mortem that a Kubernetes control plane or etcd failure "
+    "caused an outage. [PM-009#timeline]",
+    "The post-mortems do not describe a GraphQL schema change.",
+])
+def test_paraphrased_refusals_are_detected(text):
+    assert is_refusal(text)
+
+
+def test_long_answer_mentioning_a_gap_is_not_a_refusal():
+    text = ("PM-021 was caused by CPU throttling under the CFS quota [PM-021#root-cause]. The limit was "
+            "removed while keeping requests [PM-021#resolution]. The post-mortem does not mention the "
+            "exact quota value, but latency returned to normal after the change in every zone.")
+    assert not is_refusal(text)
+
+
+def test_answer_that_only_mentions_a_gap_later_is_not_a_refusal():
+    text = "PM-008 was caused by an unbounded cache. There is no mention of a second incident."
+    assert not is_refusal(text)
+
+
 def test_pipeline_builds_context_from_top_k_sections(docs):
     sections = ["PM-008#root-cause", "PM-008#root-cause", "PM-008#resolution", "PM-021#root-cause",
                 "PM-003#summary", "PM-017#impact"]

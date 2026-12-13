@@ -117,7 +117,9 @@ def test_compare_table_lists_every_method():
                           {"id": "G-25", "use_case": "negative"}],
         }
 
-    table = evaluate.compare_table([result("dense", 0.5, 30.0), result("rerank", 0.75, 120.0)])
+    table = evaluate.compare_table([result("dense", 0.5, 30.0), result("rerank", 0.75, 120.0),
+                                    result("bm25", 0.4, 0.8)])
+    assert "| bm25 | 0.400 |" in table and "<0.1x" in table  # 0.8 / 30 is not shown as 0.0x
     assert "| dense | 0.500 |" in table and "| rerank | 0.750 |" in table
     assert "4.0x" in table                       # 120 / 30
     assert "| G-10 debug-error | 3 | 3 |" in table
