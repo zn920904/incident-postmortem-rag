@@ -10,7 +10,7 @@ Paths are printed relative to the project so the output is safe to share.
 from __future__ import annotations
 
 import argparse
-import importlib
+from importlib import metadata
 import json
 import platform
 import sys
@@ -22,22 +22,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from pmrag.config import Settings  # noqa: E402
 
+# Distribution names as installed by pip; versions come from package metadata,
+# which also works for packages without a __version__ attribute (rank-bm25).
 PACKAGES = [
-    "torch", "numpy", "transformers", "sentence_transformers", "langchain", "langchain_core",
-    "langchain_community", "langchain_ollama", "chromadb", "rank_bm25", "fastapi", "yaml", "pytest",
+    "torch", "numpy", "transformers", "sentence-transformers", "langchain", "langchain-core",
+    "langchain-community", "langchain-ollama", "chromadb", "rank-bm25", "fastapi", "PyYAML", "pytest",
 ]
 
 
 def versions() -> bool:
     ok = True
-    print(f"python      {platform.python_version()} ({platform.machine()}, {platform.system()})")
+    print(f"{'python':<24}{platform.python_version()} ({platform.machine()}, {platform.system()})")
     for name in PACKAGES:
         try:
-            mod = importlib.import_module(name)
-            print(f"{name:<20}{getattr(mod, '__version__', '?')}")
-        except Exception as exc:  # report every missing package, do not stop at the first
+            print(f"{name:<24}{metadata.version(name)}")
+        except metadata.PackageNotFoundError:  # report every missing package, do not stop at the first
             ok = False
-            print(f"{name:<20}MISSING ({type(exc).__name__}: {exc})")
+            print(f"{name:<24}MISSING")
     return ok
 
 
@@ -47,14 +48,14 @@ def ollama(settings: Settings) -> bool:
         with urllib.request.urlopen(url, timeout=5) as resp:
             tags = json.load(resp)
     except Exception as exc:
-        print(f"ollama      UNREACHABLE at {settings.ollama_host} ({exc})")
+        print(f"{'ollama':<24}UNREACHABLE at {settings.ollama_host} ({exc})")
         return False
     names = {m["name"] for m in tags.get("models", [])}
     ok = True
     for wanted in (settings.gen_model, settings.judge_model):
         present = wanted in names or f"{wanted}:latest" in names
         ok &= present
-        print(f"ollama      {wanted:<20}{'present' if present else 'MISSING (ollama pull ' + wanted + ')'}")
+        print(f"{'ollama ' + wanted:<24}{'present' if present else 'MISSING (ollama pull ' + wanted + ')'}")
     return ok
 
 
@@ -64,11 +65,11 @@ def models(settings: Settings) -> bool:
     start = time.perf_counter()
     emb = SentenceTransformer(settings.embedding_model)
     dim = len(emb.encode("connection pool exhausted"))
-    print(f"embedding   {settings.embedding_model} dim={dim} ({time.perf_counter() - start:.1f}s)")
+    print(f"{'embedding':<24}{settings.embedding_model} dim={dim} ({time.perf_counter() - start:.1f}s)")
     start = time.perf_counter()
     ce = CrossEncoder(settings.rerank_model)
     score = float(ce.predict([("redis timeout", "Redis connections timed out under load")])[0])
-    print(f"reranker    {settings.rerank_model} sample_score={score:.2f} ({time.perf_counter() - start:.1f}s)")
+    print(f"{'reranker':<24}{settings.rerank_model} sample_score={score:.2f} ({time.perf_counter() - start:.1f}s)")
     return dim > 0
 
 

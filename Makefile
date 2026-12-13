@@ -7,7 +7,7 @@ ifeq ($(UNAME_S),Linux)
 TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
 endif
 
-.PHONY: install test hygiene check-env
+.PHONY: install test hygiene check-env corpus
 
 install:  ## Install torch, then pinned runtime and dev dependencies
 	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
@@ -21,3 +21,6 @@ hygiene:  ## Scan tracked files and commit authors for secrets, personal data an
 
 check-env:  ## Print library versions and check that Ollama and the required models are reachable
 	$(PYTHON) scripts/check_env.py
+
+corpus:  ## Validate the post-mortem corpus and print statistics
+	$(PYTHON) -m pmrag.corpus
