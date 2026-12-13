@@ -3,7 +3,7 @@
 # with Intel macOS wheels, and Linux/CI must use the CPU-only wheel index.
 numpy==1.26.4
 transformers==4.57.6
-sentence-transformers==3.3.0
+sentence-transformers==5.6.0
 langchain==0.3.7
 langchain-community==0.3.7
 langchain-core==0.3.63
