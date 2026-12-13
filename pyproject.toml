@@ -1,0 +1,14 @@
+[project]
+name = "incident-postmortem-rag"
+version = "0.1.0"
+description = "RAG over incident post-mortems with a retrieval and generation evaluation harness"
+requires-python = ">=3.11,<3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+markers = [
+    "slow: loads ML models or builds an index (still runs in CI, no LLM calls)",
+    "llm: calls a local LLM through Ollama (never runs in CI)",
+]

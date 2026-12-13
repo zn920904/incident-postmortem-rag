@@ -1,0 +1,23 @@
+PYTHON ?= python
+
+# torch 2.2.2: last release with Intel macOS wheels. On Linux use the CPU-only index
+# so pip does not pull multi-GB CUDA builds.
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Linux)
+TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
+endif
+
+.PHONY: install test hygiene check-env
+
+install:  ## Install torch, then pinned runtime and dev dependencies
+	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
+	$(PYTHON) -m pip install -r requirements-dev.txt
+
+test:  ## Run the test suite (no LLM calls)
+	$(PYTHON) -m pytest -m "not llm"
+
+hygiene:  ## Scan tracked files and commit authors for secrets, personal data and stray text
+	$(PYTHON) scripts/check_hygiene.py
+
+check-env:  ## Print library versions and check that Ollama and the required models are reachable
+	$(PYTHON) scripts/check_env.py
