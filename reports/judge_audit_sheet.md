@@ -35,23 +35,23 @@ For each claim, decide one thing: **does the CONTEXT shown for that question sup
 
 **J-01** This issue has been seen before
 
-Human: 
+Human: Yes (PM-008 documents a previous OOMKilled restart loop in search-service.) 
 
 **J-02** The first pods were restarted with OOMKilled after 35 minutes
 
-Human: 
+Human: Yes (The timeline states that pods crashed about 35 minutes after starting, with OOMKilled restarts.)
 
 **J-03** A heap dump showed 2.9 GB held by SuggestionCache entries
 
-Human: 
+Human: Yes(The heap dump showed 2.9 GB held by SuggestionCache entries.)
 
 **J-04** The container memory limit was set to 4 GiB
 
-Human: 
+Human: Yes (The timeline explicitly states that the container memory limit was 4 GiB.)
 
 **J-05** Implementing an eviction policy for the cache and using MaxRAMPercentage instead of a fixed -Xmx fixed the issue
 
-Human: 
+Human: No (The context lists cache bounding and MaxRAMPercentage as completed action items, but the incident timeline identifies rollback to 4.11 as the recovery action. It does not explicitly state that those two changes fixed this incident.)
 
 ## G-02
 
@@ -84,11 +84,11 @@ Human:
 
 **J-06** To fix the issue, max.poll.records was reduced from 500 to 50, which stopped the rebalancing and allowed the lag to drain to zero
 
-Human: 
+Human: Yes (The timeline explicitly states that reducing max.poll.records from 500 to 50 stopped rebalancing and allowed lag to drain to zero.)
 
 **J-07** This change prevented the consumer from hitting the same limit, thus resolving the incident
 
-Human: 
+Human: Yes (The root cause was batch processing exceeding max.poll.interval.ms. Reducing the batch size stopped rebalancing, supporting the claim that consumers no longer hit that limit.)
 
 ## G-03
 
@@ -124,23 +124,23 @@ Human:
 
 **J-08** This incident has happened before, specifically PM-016
 
-Human: 
+Human: Yes (PM-016 also caused all merchant dashboard sessions to end, requiring merchants to log in again.)
 
 **J-09** The issue was resolved once the tokens were reissued
 
-Human: 
+Human: No (The context says API integration tokens were reissued, but does not state that reissuing tokens alone resolved the entire incident.)
 
 **J-10** The problem was not related to the Redis instance or session keys
 
-Human: 
+Human: No (This contradicts PM-017, which explicitly identifies Redis memory pressure and eviction of valid session keys as the root cause.)
 
 **J-11** The Redis instance was configured to use maxmemory-policy allkeys-lru
 
-Human: 
+Human: Yes (The context explicitly states that Redis used maxmemory-policy allkeys-lru.)
 
 **J-12** The Redis instance evicted the least recently used keys, including valid sessions, when the memory limit was reached
 
-Human: 
+Human: Yes (The context states that Redis evicted least recently used keys, including valid merchant sessions, after reaching its memory limit.)
 
 ## G-04
 
@@ -173,15 +173,15 @@ Human:
 
 **J-13** The pattern of 5xx errors during deploys is likely caused by the traffic being routed to pods that were not ready after a Helm chart change
 
-Human: 
+Human: Yes (PM-018 explicitly identifies traffic being routed to unready pods after a Helm chart change.)
 
 **J-14** The Helm chart change caused the catalog-api requests to fail for about 2 minutes
 
-Human: 
+Human: Yes (PM-018 states that 20–35% of catalog-api requests failed for about two minutes during each of four deploys.)
 
 **J-15** The fact that the 5xx errors go away by themselves after the deploy is complete suggests that it is a temporary issue related to the deployment process
 
-Human: 
+Human: No (The context does not explicitly state that the errors disappear by themselves after deployment completes.)
 
 ## G-06
 
@@ -211,15 +211,15 @@ Human:
 
 **J-16** The issue was caused by a clock drift on a node
 
-Human: 
+Human: Yes (PM-028 explicitly identifies clock drift on a node and reports that about 12% of login attempts failed.)
 
 **J-17** The issue was resolved by adjusting the clock on the affected node to ensure accurate token validation
 
-Human: 
+Human: No (The context does not state that adjusting the affected node's clock resolved the issue.)
 
 **J-18** The clock drift was likely due to a misconfigured or outdated clock synchronization mechanism
 
-Human: 
+Human: No (The context does not mention a misconfigured or outdated clock synchronization mechanism.)
 
 ## G-07
 
@@ -253,11 +253,11 @@ Human:
 
 **J-19** The nightly reindex job reported success on the previous night.
 
-Human: 
+Human: Yes (The timeline states that the previous night's reindex failed but exited with status 0, reporting success.)
 
 **J-20** The alias swap failed on the previous night because the new index was missing a required mapping.
 
-Human: 
+Human: Yes (The timeline explicitly states that the alias swap failed because the new index was missing a required mapping.)
 
 ## G-08
 
@@ -294,7 +294,7 @@ Human:
 
 **J-21** Moving the merchant's endpoint to a separate low-priority queue helped to reduce the load on the shared pool of delivery workers.
 
-Human: 
+Human: No (The context states that the endpoint was moved to a separate low-priority queue, but does not explicitly say this reduced the load on the shared worker pool.)
 
 ## G-09
 
@@ -331,15 +331,15 @@ Human:
 
 **J-22** The planned database failover completed in 20 seconds
 
-Human: 
+Human: Yes (PM-020 explicitly states that the database failover completed in 20 seconds.)
 
 **J-23** On-call scaled down the checkout-api to reduce load
 
-Human: 
+Human: Yes (The timeline explicitly states that on-call scaled checkout-api down to 10 pods to reduce load.)
 
 **J-24** Database team plans to add a second PgBouncer host
 
-Human: 
+Human: No (The action items mark adding a second PgBouncer host as completed [x], not as planned future work.)
 
 ## G-10
 
@@ -372,11 +372,11 @@ Human:
 
 **J-25** The internal mTLS certificate between api-gateway and auth-service expired at 03:00 UTC because cert-manager attempts renewal 15 days before expiry
 
-Human: 
+Human: No (The certificate expired at 03:00 UTC, and cert-manager attempts renewal 15 days before expiry. However, renewal attempts failed because the CA issuer's rate limit was exhausted. The stated causal relationship is not supported.)
 
 **J-26** The internal CA issuer had been reconfigured with a stricter rate limit of 10 certificates per hour shared by all namespaces
 
-Human: 
+Human: Yes (The root cause explicitly states that the internal CA issuer was reconfigured with a limit of 10 certificates per hour, shared across all namespaces.)
 
 ## G-12
 
@@ -411,7 +411,7 @@ Human:
 
 **J-27** The root cause was the automation that failed silently
 
-Human: 
+Human: No (PM-016 was caused by JWT key rotation without overlap between old and new keys. Silent automation failure belongs to PM-005, not PM-016.)
 
 ## G-13
 
@@ -446,11 +446,11 @@ Human:
 
 **J-28** The fix was to raise nf_conntrack_max on all nodes
 
-Human: 
+Human: Yes (The resolution explicitly states that nf_conntrack_max was raised on all nodes.)
 
 **J-29** The ndots setting was adjusted to 2 for services with heavy external traffic
 
-Human: 
+Human: Yes (The root cause, action items, and resolution explicitly mention setting ndots to 2 for services with heavy external traffic.)
 
 ## G-14
 
@@ -485,7 +485,7 @@ Human:
 
 **J-30** The issue was further mitigated by adding disk growth-rate alerting to predict when the disk would be full
 
-Human: 
+Human: No (Disk growth-rate alerting is marked as incomplete [ ] in the action items, so it cannot be described as already added.)
 
 ## G-19
 
@@ -522,7 +522,7 @@ Human:
 
 **J-31** The contract test against the processor sandbox for retry behaviour has not been done yet
 
-Human: 
+Human: Yes (The contract test against the processor sandbox for retry behaviour is marked as incomplete [ ].)
 
 ## G-20
 
@@ -548,7 +548,7 @@ Human:
 
 **J-32** This approach allows for faster validation and reduces the risk of a full outage
 
-Human: 
+Human: No (The context says this approach uses a weaker lock during validation, but does not explicitly state that it makes validation faster. The claim goes beyond what is supported.)
 
 ## G-21
 
@@ -576,7 +576,7 @@ Human:
 
 **J-33** A TTL change has caused problems before
 
-Human: 
+Human: Yes (PM-026 explicitly documents that increasing DNS TTL from 60 to 3,600 seconds caused problems during regional failover.)
 
 ## G-22
 
@@ -615,19 +615,19 @@ Human:
 
 **J-34** Before lowering an HTTP client timeout to cut tail latency, we should know about PM-011
 
-Human: 
+Human: No (PM-011 concerns an API rate-limit configuration error, not an HTTP client timeout incident. The context does not establish its relevance to this decision.)
 
 **J-35** This incident highlights the importance of monitoring API traffic and rate limits
 
-Human: 
+Human: No (PM-011 describes HTTP 429 errors and a rate-limit configuration problem, but does not explicitly state this monitoring lesson.)
 
 **J-36** We should also consider PM-027
 
-Human: 
+Human: Yes (PM-027 documents reducing the delivery timeout from 30 seconds to 5 seconds and the resulting change in worker occupancy, making it relevant to the question.)
 
 **J-37** These incidents demonstrate the need to carefully evaluate the impact of changes to HTTP client timeouts
 
-Human: 
+Human: No (The context provides details of an HTTP timeout change, but does not explicitly state the broader lesson that such changes must be carefully evaluated.)
 
 ## G-23
 
@@ -659,13 +659,13 @@ Human:
 
 **J-38** The incident PM-014 caused checkout failures for 26 minutes
 
-Human: 
+Human: Yes (PM-014's impact section explicitly states that checkout failed for 26 minutes.)
 
 **J-39** The incident PM-025 caused replication lag
 
-Human: 
+Human: Yes (Both the title and impact section of PM-025 explicitly identify replication lag.)
 
 **J-40** The incident PM-025 led to stale order lists and revenue numbers
 
-Human: 
+Human: Yes (PM-025's impact section explicitly states that merchants saw stale order lists and revenue numbers for about two hours.)
 

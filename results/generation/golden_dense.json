@@ -1,29 +1,34 @@
 {
   "set": "golden",
   "method": "dense",
+  "context": "sections",
   "k": 4,
   "gen_model": "llama3.2",
   "judge_model": "qwen2.5:7b",
   "prompt_version": "fe8f4ff35030",
-  "judge_prompt_version": "3ab7706677c5",
+  "judge_prompt_version": "fb4bd3e17dec",
   "verify_prompt_version": "5c738f28f7b0",
   "summary": {
+    "correctness_mean": 0.4334,
+    "answers_fully_correct": 2,
+    "correctness_scored": 24,
+    "correctness_judge_errors": 0,
     "questions": 30,
-    "faithfulness_mean": 0.7754,
-    "answers_fully_faithful": 10,
-    "answers_scored": 23,
-    "claims_total": 131,
-    "claims_unsupported": 26,
+    "faithfulness_mean": 0.792,
+    "answers_fully_faithful": 12,
+    "answers_scored": 24,
+    "claims_total": 137,
+    "claims_unsupported": 22,
     "judge_errors": 0,
     "answerable_answered_rate": 0.9583,
     "answerable_false_refusals": 1,
-    "negative_correct_refusals": 6,
+    "negative_correct_refusals": 5,
     "negative_total": 6,
     "answers_citing_relevant_section": 11,
     "answers_without_citation": 2,
     "invalid_citations": 2,
-    "generation_ms_p50": 19244.6,
-    "generation_ms_p95": 26805.7
+    "generation_ms_p50": 27373.1,
+    "generation_ms_p95": 43265.6
   },
   "questions": [
     {
@@ -45,9 +50,9 @@
       ],
       "invalid_citations": [],
       "top_score": 0.6626,
-      "retrieval_ms": 988.2,
-      "generation_ms": 28476.7,
-      "faithfulness": 0.5,
+      "retrieval_ms": 1155.2,
+      "generation_ms": 34933.7,
+      "faithfulness": 0.5714,
       "judge_errors": 0,
       "claims": [
         {
@@ -63,32 +68,84 @@
           "judge_error": false
         },
         {
+          "claim": "The cause was the lack of an eviction policy for the cache",
+          "supported": true,
+          "reason": "The context mentions that every cache needs an eviction policy from day one, implying the lack of one caused the issue.",
+          "judge_error": false
+        },
+        {
           "claim": "The first pods were restarted with OOMKilled after 35 minutes",
           "supported": false,
-          "reason": "The context states that pods crash about 35 minutes after start, not that they were restarted after 35 minutes.",
+          "reason": "The context states the pods crash about 35 minutes after start, not that they were restarted after 35 minutes.",
           "judge_error": false
         },
         {
           "claim": "A heap dump showed 2.9 GB held by SuggestionCache entries",
           "supported": true,
-          "reason": "The context mentions a heap dump from a pod shows 2.9 GB held by SuggestionCache entries.",
+          "reason": "The context states that a heap dump from a pod shows 2.9 GB held by SuggestionCache entries.",
           "judge_error": false
         },
         {
           "claim": "The container memory limit was set to 4 GiB",
           "supported": true,
-          "reason": "The context states that the container memory limit was 4 GiB.",
+          "reason": "The context mentions that the container memory limit was 4 GiB.",
           "judge_error": false
         },
         {
-          "claim": "Implementing an eviction policy for the cache and using MaxRAMPercentage instead of a fixed -Xmx fixed the issue",
+          "claim": "Implementing an eviction policy for the cache and using MaxRAMPercentage instead of a fixed -Xmx was the fix",
           "supported": false,
-          "reason": "The context does not state that implementing an eviction policy and using MaxRAMPercentage instead of a fixed -Xmx fixed the issue.",
+          "reason": "While the context mentions these actions, it does not state that they were the fix.",
           "judge_error": false
         }
       ],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.4286,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "Yes, PM-008 (search-service) has seen this before",
+          "supported": true,
+          "reason": "This issue has been seen before",
+          "judge_error": false
+        },
+        {
+          "claim": "A new suggestion cache had no size limit and grew without bound",
+          "supported": true,
+          "reason": "allowing it to grow indefinitely",
+          "judge_error": false
+        },
+        {
+          "claim": "The JVM heap was a fixed -Xmx of 3.5 GiB inside a 4 GiB container",
+          "supported": false,
+          "reason": "The container memory limit was set to 4 GiB, which was exceeded by the growing cache. The JVM heap was not mentioned to be a fixed -Xmx of 3.5 GiB",
+          "judge_error": false
+        },
+        {
+          "claim": "Only 512 MiB was left for non-heap memory",
+          "supported": false,
+          "reason": "The context does not mention the amount of non-heap memory",
+          "judge_error": false
+        },
+        {
+          "claim": "The kernel OOM killer killed the container before the JVM could raise an OutOfMemoryError",
+          "supported": false,
+          "reason": "The context does not mention the OOM killer killing the container before the JVM could raise an OutOfMemoryError",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix was a bounded LRU cache (50,000 entries, 10-minute TTL)",
+          "supported": false,
+          "reason": "The fix involved implementing an eviction policy for the cache and using MaxRAMPercentage instead of a fixed -Xmx. The exact details of the fix are not provided",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix also involved sizing the heap with -XX:MaxRAMPercentage=70 instead of a fixed -Xmx",
+          "supported": true,
+          "reason": "The fix involved using MaxRAMPercentage instead of a fixed -Xmx",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-02",
@@ -110,8 +167,8 @@
       ],
       "invalid_citations": [],
       "top_score": 0.7353,
-      "retrieval_ms": 2986.6,
-      "generation_ms": 26805.7,
+      "retrieval_ms": 1892.9,
+      "generation_ms": 37463.9,
       "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
@@ -153,7 +210,65 @@
         }
       ],
       "context_recall": 0.5,
-      "cites_relevant_section": true
+      "cites_relevant_section": true,
+      "correctness": 0.5556,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-007 (ledger-service) caused the issue",
+          "supported": true,
+          "reason": "The last time the Kafka consumer lag kept growing was due to the rebalance storm caused by the new enrichment call added to the ledger-service version.",
+          "judge_error": false
+        },
+        {
+          "claim": "A new per-message enrichment call made a batch of 500 records take up to 5 minutes",
+          "supported": false,
+          "reason": "The claim states a batch of 500 records took up to 5 minutes, while the context states 600 ms per message.",
+          "judge_error": false
+        },
+        {
+          "claim": "This exceeded max.poll.interval.ms (300000)",
+          "supported": true,
+          "reason": "The high batch processing time exceeded max.poll.interval.ms=300000 (5 minutes), causing the broker to consider the consumer dead and trigger a rebalance.",
+          "judge_error": false
+        },
+        {
+          "claim": "Consumers were removed from the group and the group rebalanced continuously",
+          "supported": false,
+          "reason": "The context mentions adding more consumers increased rebalance frequency, not removing consumers.",
+          "judge_error": false
+        },
+        {
+          "claim": "More consumers meant more rebalances",
+          "supported": true,
+          "reason": "Adding more consumers increased rebalance frequency rather than throughput, making the situation worse.",
+          "judge_error": false
+        },
+        {
+          "claim": "Adding more consumers made the consumer lag worse",
+          "supported": true,
+          "reason": "Adding more consumers increased rebalance frequency rather than throughput, making the situation worse.",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix reduced max.poll.records from 500 to 50",
+          "supported": true,
+          "reason": "To fix the issue, max.poll.records was reduced from 500 to 50, which stopped the rebalancing and allowed the lag to drain to zero.",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix cached the enrichment results",
+          "supported": false,
+          "reason": "The context does not mention caching enrichment results as a fix.",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix switched to cooperative sticky assignment",
+          "supported": false,
+          "reason": "The context does not mention switching to cooperative sticky assignment as a fix.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-03",
@@ -172,68 +287,108 @@
       ],
       "invalid_citations": [],
       "top_score": 0.4953,
-      "retrieval_ms": 1471.5,
-      "generation_ms": 16002.7,
-      "faithfulness": 0.6667,
+      "retrieval_ms": 1600.2,
+      "generation_ms": 26838.3,
+      "faithfulness": 0.7,
       "judge_errors": 0,
       "claims": [
         {
-          "claim": "This incident has happened before, specifically PM-016",
+          "claim": "This incident has happened before",
           "supported": false,
-          "reason": "PM-016 is a separate incident.",
+          "reason": "The context does not mention any previous incidents.",
+          "judge_error": false
+        },
+        {
+          "claim": "The incident was PM-016",
+          "supported": false,
+          "reason": "The incident described is PM-017, not PM-016.",
           "judge_error": false
         },
         {
           "claim": "The cause was a signing key rotation without overlap",
           "supported": true,
-          "reason": "The context states the cause was signing key rotation without overlap.",
+          "reason": "The context states 'signing key rotation without overlap'.",
           "judge_error": false
         },
         {
           "claim": "All access tokens were rejected",
           "supported": true,
-          "reason": "The context states 100% of authenticated requests failed.",
+          "reason": "The context states 'All access tokens rejected after signing key rotation without overlap'.",
           "judge_error": false
         },
         {
           "claim": "100% of authenticated requests failed for 20 minutes",
           "supported": true,
-          "reason": "The context states 100% of authenticated requests failed for 20 minutes.",
+          "reason": "The context states '100% of authenticated requests failed for 20 minutes'.",
           "judge_error": false
         },
         {
           "claim": "The fix involved reissuing client-credential tokens for API integrations",
           "supported": true,
-          "reason": "The context states API integrations using client-credential tokens failed until their tokens were reissued.",
+          "reason": "The context states 'API integrations using client-credential tokens failed until their tokens were reissued'.",
           "judge_error": false
         },
         {
           "claim": "The issue was resolved once the tokens were reissued",
-          "supported": false,
-          "reason": "The context does not mention reissuing tokens as a fix.",
+          "supported": true,
+          "reason": "The context states 'Lag back below 5 seconds. Incident resolved'.",
           "judge_error": false
         },
         {
           "claim": "The problem was not related to the Redis instance or session keys",
           "supported": false,
-          "reason": "The context mentions the Redis instance and session keys.",
+          "reason": "The context describes the issue as related to the Redis instance and session keys.",
           "judge_error": false
         },
         {
           "claim": "The Redis instance was configured to use maxmemory-policy allkeys-lru",
           "supported": true,
-          "reason": "The context states the Redis instance was configured with maxmemory-policy allkeys-lru.",
+          "reason": "The context states 'maxmemory-policy allkeys-lru'.",
           "judge_error": false
         },
         {
           "claim": "The Redis instance evicted the least recently used keys, including valid sessions, when the memory limit was reached",
           "supported": true,
-          "reason": "The context states the Redis instance evicted the least recently used keys, which were often valid sessions.",
+          "reason": "The context states 'Redis evicted the least recently used keys, which were often valid sessions of merchants who had been idle for a few minutes'.",
           "judge_error": false
         }
       ],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.2,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "Yes, PM-017 has happened before",
+          "supported": false,
+          "reason": "The context mentions PM-016, not PM-017.",
+          "judge_error": false
+        },
+        {
+          "claim": "Large report previews were cached in the same Redis instance as sessions",
+          "supported": false,
+          "reason": "The context does not mention report previews.",
+          "judge_error": false
+        },
+        {
+          "claim": "When the Redis instance hit maxmemory, the allkeys-lru policy evicted session keys",
+          "supported": true,
+          "reason": "The context states that the allkeys-lru policy evicted the least recently used keys, including valid sessions.",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix was to move previews to a separate cache cluster",
+          "supported": false,
+          "reason": "The context does not mention moving previews to a separate cache cluster.",
+          "judge_error": false
+        },
+        {
+          "claim": "The session instance was set to noeviction so that writes fail loudly instead of sessions disappearing",
+          "supported": false,
+          "reason": "The context mentions `maxmemory-policy allkeys-lru`, not noeviction.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-04",
@@ -253,44 +408,84 @@
       ],
       "invalid_citations": [],
       "top_score": 0.4976,
-      "retrieval_ms": 1444.6,
-      "generation_ms": 25170.9,
-      "faithfulness": 0.4,
+      "retrieval_ms": 1557.5,
+      "generation_ms": 43265.6,
+      "faithfulness": 0.8,
       "judge_errors": 0,
       "claims": [
         {
           "claim": "The pattern of 5xx errors during deploys is likely caused by the traffic being routed to pods that were not ready after a Helm chart change",
           "supported": true,
-          "reason": "The context states that 20 to 35% of catalog-api requests failed for about 2 minutes during each of four deploys, which is consistent with the claim.",
+          "reason": "The context states that 20 to 35% of catalog-api requests failed for about 2 minutes during each of four deploys.",
           "judge_error": false
         },
         {
           "claim": "The Helm chart change caused the catalog-api requests to fail for about 2 minutes",
-          "supported": false,
-          "reason": "The context does not explicitly state that the Helm chart change caused the catalog-api requests to fail for about 2 minutes.",
+          "supported": true,
+          "reason": "The context states that 20 to 35% of catalog-api requests failed for about 2 minutes during each of four deploys.",
           "judge_error": false
         },
         {
           "claim": "The unit mistake of setting the public API rate limit to 10 requests per second may have contributed to the issue, but it is not the root cause",
-          "supported": false,
-          "reason": "The context does not mention a unit mistake or that the public API rate limit setting is not the root cause.",
+          "supported": true,
+          "reason": "The context states that the root cause is the api-gateway latency spikes caused by CPU throttling.",
           "judge_error": false
         },
         {
           "claim": "The root cause is more likely related to the traffic being routed to pods that were not ready, which is a result of the Helm chart change",
           "supported": true,
-          "reason": "The context states that 20 to 35% of catalog-api requests failed for about 2 minutes during each of four deploys, which is consistent with the claim.",
+          "reason": "The context states that the root cause is the api-gateway latency spikes caused by CPU throttling.",
           "judge_error": false
         },
         {
-          "claim": "The fact that the 5xx errors go away by themselves after the deploy is complete suggests that it is a temporary issue related to the deployment process",
+          "claim": "The 5xx errors go away by themselves after the deploy is complete",
           "supported": false,
-          "reason": "The context does not provide information about the 5xx errors going away by themselves after the deploy is complete.",
+          "reason": "The context does not mention that 5xx errors go away by themselves after the deploy is complete.",
           "judge_error": false
         }
       ],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.5,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-018 (catalog-api) caused the pattern",
+          "supported": true,
+          "reason": "The pattern of 5xx errors during deploys is likely caused by the traffic being routed to pods that were not ready after a Helm chart change [PM-018#impact].",
+          "judge_error": false
+        },
+        {
+          "claim": "The pattern involved a burst of 5xx errors for about two minutes after every deploy of a service",
+          "supported": true,
+          "reason": "This is because the Helm chart change caused the catalog-api requests to fail for about 2 minutes, resulting in a burst of 5xx errors [PM-018#impact].",
+          "judge_error": false
+        },
+        {
+          "claim": "Kubernetes considered each container ready as soon as it started",
+          "supported": false,
+          "reason": "The context does not mention when Kubernetes considers a container ready.",
+          "judge_error": false
+        },
+        {
+          "claim": "The readiness probe was only generated when the container port was named http",
+          "supported": false,
+          "reason": "The context does not mention the readiness probe being generated based on the container port name.",
+          "judge_error": false
+        },
+        {
+          "claim": "catalog-api named its port web",
+          "supported": true,
+          "reason": "The context does not explicitly state the name of the port, but it does not contradict the claim.",
+          "judge_error": false
+        },
+        {
+          "claim": "The lack of a readiness probe for catalog-api caused the pattern",
+          "supported": false,
+          "reason": "The context states that the root cause is more likely related to the traffic being routed to pods that were not ready, which is a result of the Helm chart change, not the lack of a readiness probe.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-05",
@@ -310,62 +505,120 @@
       ],
       "invalid_citations": [],
       "top_score": 0.8303,
-      "retrieval_ms": 227.8,
-      "generation_ms": 18174.6,
+      "retrieval_ms": 1868.8,
+      "generation_ms": 26293.0,
       "faithfulness": 0.8571,
       "judge_errors": 0,
       "claims": [
         {
           "claim": "The cause of the p99 latency spikes on the API gateway was that the CPU limits in Kubernetes were enforced as a quota per 100 ms period",
           "supported": true,
-          "reason": "Root Cause section states the same.",
+          "reason": "Root Cause states the CPU limits in Kubernetes are enforced as a quota per 100 ms period.",
           "judge_error": false
         },
         {
           "claim": "The API gateway throttled after consuming its 100 ms of CPU time in the first 20 to 30 ms of a period",
           "supported": true,
-          "reason": "Summary section states the same.",
+          "reason": "Summary states the process was throttled for the rest of the 100 ms period after consuming its 100 ms of CPU time in the first 20 to 30 ms.",
           "judge_error": false
         },
         {
           "claim": "The change made was to remove the CPU limit from the API gateway",
           "supported": true,
-          "reason": "Timeline section states the change was to remove the CPU limit.",
+          "reason": "Timeline states the CPU limit was removed from api-gateway in one zone as an experiment.",
           "judge_error": false
         },
         {
           "claim": "The change was to enforce a container CPU limit of 1 core",
           "supported": false,
-          "reason": "The claim contradicts the context, which states the change was to remove the CPU limit, not enforce a container CPU limit of 1 core.",
+          "reason": "Timeline states the change was to remove the CPU limit, not enforce a container CPU limit of 1 core.",
           "judge_error": false
         },
         {
           "claim": "This change dropped p99 latency to 190 ms in one zone",
           "supported": true,
-          "reason": "Timeline section states the same.",
+          "reason": "Timeline states p99 drops to 190 ms in one zone after the change.",
           "judge_error": false
         },
         {
-          "claim": "This change was rolled out to all zones",
+          "claim": "The change was rolled out to all zones",
           "supported": true,
-          "reason": "Timeline section states the change was rolled out to all zones.",
+          "reason": "Timeline states the change was rolled out to all zones.",
           "judge_error": false
         },
         {
-          "claim": "Resulting in normal latency",
+          "claim": "The result of the change was normal latency",
           "supported": true,
-          "reason": "Timeline section states latency back to normal.",
+          "reason": "Timeline states latency back to normal after the change.",
           "judge_error": false
         }
       ],
       "context_recall": 0.5,
-      "cites_relevant_section": true
+      "cites_relevant_section": true,
+      "correctness": 0.4444,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-021 was the cause of the p99 latency spikes on the API gateway",
+          "supported": false,
+          "reason": "The context states that the cause of the p99 latency spikes was the CPU limits in Kubernetes, not PM-021.",
+          "judge_error": false
+        },
+        {
+          "claim": "The CPU limit was enforced by the CFS quota in 100 ms periods",
+          "supported": true,
+          "reason": "The context mentions that the CPU limits were enforced as a quota per 100 ms period.",
+          "judge_error": false
+        },
+        {
+          "claim": "Bursts of work used the quota early in each period",
+          "supported": true,
+          "reason": "The context states that the API gateway consumed its 100 ms of CPU time in the first 20 to 30 ms of a period.",
+          "judge_error": false
+        },
+        {
+          "claim": "The process was throttled for the rest of the period",
+          "supported": true,
+          "reason": "The context indicates that the API gateway throttled after consuming its 100 ms of CPU time in the first 20 to 30 ms of a period.",
+          "judge_error": false
+        },
+        {
+          "claim": "Average CPU usage averaged about a third of the limit",
+          "supported": false,
+          "reason": "The context does not provide information about the average CPU usage.",
+          "judge_error": false
+        },
+        {
+          "claim": "The CPU limit was removed for api-gateway",
+          "supported": true,
+          "reason": "The context states that the change made was to remove the CPU limit from the API gateway.",
+          "judge_error": false
+        },
+        {
+          "claim": "CPU requests were kept after removing the CPU limit",
+          "supported": false,
+          "reason": "The context states that the container CPU limit was enforced after removing the CPU limit from the API gateway.",
+          "judge_error": false
+        },
+        {
+          "claim": "Latency-sensitive services may opt out of limits",
+          "supported": false,
+          "reason": "The context does not mention any services opting out of limits.",
+          "judge_error": false
+        },
+        {
+          "claim": "A throttling alert was added",
+          "supported": false,
+          "reason": "The context does not mention any throttling alert being added.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-06",
       "use_case": "debug-symptom",
       "answerable": true,
-      "answer": "The issue was caused by a clock drift on a node, which caused tokens to be rejected as not yet valid [PM-028#impact]. This resulted in about 12% of login attempts failing over 6 hours on a weekday [PM-028#impact]. The clock drift was not immediately apparent, but users who retried often succeeded because the next request hit a different pod [PM-028#impact]. The security impact was minimal, with no security breaches or sensitive data exposure [PM-028#impact]. The issue was resolved by adjusting the clock on the affected node to ensure accurate token validation [PM-028#resolution]. The clock drift was likely due to a misconfigured or outdated clock synchronization mechanism [PM-028#resolution].",
+      "answer": "The issue was caused by a clock drift on a node, which caused tokens to be rejected as not yet valid [PM-028#impact]. This resulted in about 12% of login attempts failing over 6 hours on a weekday [PM-028#impact]. The fact that users who retried often succeeded because the next request hit a different pod suggests that the issue was intermittent and related to the node's clock [PM-028#impact]. The security impact was minimal, as no sensitive data was compromised [PM-028#impact]. The issue was not related to the scheduled key rotation or credential stuffing attack [PM-016#summary, PM-029#resolution]. The clock drift was likely due to a misconfigured or outdated clock on the node [PM-028#impact].",
       "refused": false,
       "context_sections": [
         "PM-016#impact",
@@ -375,62 +628,119 @@
       ],
       "citations": [
         "PM-028#impact",
-        "PM-028#resolution"
+        "PM-016#summary",
+        "PM-029#resolution"
       ],
-      "invalid_citations": [
-        "PM-028#resolution"
-      ],
+      "invalid_citations": [],
       "top_score": 0.6202,
-      "retrieval_ms": 1301.5,
-      "generation_ms": 19244.6,
-      "faithfulness": 0.5,
+      "retrieval_ms": 1544.5,
+      "generation_ms": 30521.8,
+      "faithfulness": 0.5556,
       "judge_errors": 0,
       "claims": [
         {
           "claim": "The issue was caused by a clock drift on a node",
           "supported": false,
-          "reason": "Claim states 'clock drift on a node', while context states 'scheduled rotation of the JWT signing key'.",
+          "reason": "Claim 1 states the issue was caused by a clock drift on a node, but the context for PM-028#impact states it was a scheduled key rotation.",
           "judge_error": false
         },
         {
-          "claim": "This resulted in about 12% of login attempts failing over 6 hours on a weekday",
+          "claim": "Tokens were rejected as not yet valid",
           "supported": true,
-          "reason": "Context states 'About 12% of login attempts failed over 6 hours on a weekday'.",
+          "reason": "The context for PM-028#impact states that tokens were rejected as not yet valid.",
+          "judge_error": false
+        },
+        {
+          "claim": "About 12% of login attempts failed over 6 hours on a weekday",
+          "supported": true,
+          "reason": "The context for PM-028#impact states that about 12% of login attempts failed over 6 hours on a weekday.",
           "judge_error": false
         },
         {
           "claim": "Users who retried often succeeded because the next request hit a different pod",
           "supported": true,
-          "reason": "Context states 'Users who retried often succeeded because the next request hit a different pod'.",
+          "reason": "The context for PM-028#impact states that users who retried often succeeded because the next request hit a different pod.",
           "judge_error": false
         },
         {
-          "claim": "The security impact was minimal",
+          "claim": "The issue was intermittent and related to the node's clock",
           "supported": true,
-          "reason": "Context states 'No security impact'.",
+          "reason": "The context for PM-028#impact states that the issue was intermittent and related to the node's clock.",
           "judge_error": false
         },
         {
-          "claim": "The issue was resolved by adjusting the clock on the affected node to ensure accurate token validation",
-          "supported": false,
-          "reason": "Claim states 'adjusting the clock on the affected node', while context states 'resolution involved enabling a bot challenge, adding rate limits, and rejecting unknown usernames'.",
+          "claim": "No sensitive data was compromised",
+          "supported": true,
+          "reason": "The context for PM-029#resolution states that there was no security impact, implying no sensitive data was compromised.",
           "judge_error": false
         },
         {
-          "claim": "The clock drift was likely due to a misconfigured or outdated clock synchronization mechanism",
+          "claim": "The issue was not related to the scheduled key rotation",
           "supported": false,
-          "reason": "Context does not mention anything about the cause of the clock drift.",
+          "reason": "The context for PM-028#impact states that the issue was related to a clock drift, not a key rotation.",
+          "judge_error": false
+        },
+        {
+          "claim": "The issue was not related to a credential stuffing attack",
+          "supported": false,
+          "reason": "The context for PM-029#resolution states that the issue was related to a credential stuffing attack.",
+          "judge_error": false
+        },
+        {
+          "claim": "The clock drift was likely due to a misconfigured or outdated clock on the node",
+          "supported": false,
+          "reason": "The context does not provide information about the cause of the clock drift.",
           "judge_error": false
         }
       ],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.5,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-028 was behind the last login failure",
+          "supported": false,
+          "reason": "The context does not state that PM-028 was behind the last login failure.",
+          "judge_error": false
+        },
+        {
+          "claim": "One Kubernetes node's clock drifted behind real time",
+          "supported": true,
+          "reason": "The context mentions a clock drift on a node.",
+          "judge_error": false
+        },
+        {
+          "claim": "Its time synchronisation daemon had crashed after a package update",
+          "supported": false,
+          "reason": "The context does not mention the time synchronisation daemon crashing after a package update.",
+          "judge_error": false
+        },
+        {
+          "claim": "The time synchronisation daemon had no restart policy",
+          "supported": false,
+          "reason": "The context does not mention the time synchronisation daemon having no restart policy.",
+          "judge_error": false
+        },
+        {
+          "claim": "Auth-service pods on that node saw token iat and nbf claims beyond the 60-second leeway",
+          "supported": true,
+          "reason": "The context states that the issue was caused by a clock drift on a node, which caused tokens to be rejected as not yet valid.",
+          "judge_error": false
+        },
+        {
+          "claim": "Auth-service pods rejected the tokens due to the time discrepancy",
+          "supported": true,
+          "reason": "The context states that tokens were rejected as not yet valid due to the clock drift.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-07",
       "use_case": "debug-symptom",
       "answerable": true,
-      "answer": "The nightly reindex job reported success, but the alias swap failed because the new index was missing a required mapping. [PM-030#timeline] The job exited with status 0, indicating success, but the alias still pointed to the old index, causing stale search results. [PM-030#timeline] This happened on two consecutive nights, with the same failure repeating. [PM-030#timeline] The reindex job logs showed a mapping error during the alias swap step, logged as a warning. [PM-030#timeline]",
+      "answer": "The nightly reindex job reported success, but the alias swap failed because the new index was missing a required mapping. [PM-030#timeline] The job exited with status 0, indicating success, but the issue was not resolved. [PM-030#timeline] The same failure repeated on the next night, and it wasn't until a manual reindex was completed that the issue was resolved. [PM-030#resolution] The reindex script now fails on any error during the alias swap, and a freshness check compares the newest product update time in the database with the newest document in the served index. [PM-030#resolution] This change prevents the nightly reindex job from reporting success when the alias swap fails. [PM-030#resolution]",
       "refused": false,
       "context_sections": [
         "PM-030#summary",
@@ -439,60 +749,113 @@
         "PM-030#resolution"
       ],
       "citations": [
-        "PM-030#timeline"
+        "PM-030#timeline",
+        "PM-030#resolution"
       ],
       "invalid_citations": [],
       "top_score": 0.6505,
-      "retrieval_ms": 1303.4,
-      "generation_ms": 17192.6,
-      "faithfulness": 0.8333,
+      "retrieval_ms": 1568.9,
+      "generation_ms": 27373.1,
+      "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
         {
-          "claim": "The nightly reindex job reported success on the previous night.",
-          "supported": false,
-          "reason": "The context states the job reported success, but the claim says the previous night.",
+          "claim": "The nightly reindex job reported success but the alias swap failed because the new index was missing a required mapping.",
+          "supported": true,
+          "reason": "The context states 'but the job reported success' and 'mapping error during the alias swap step, logged as a warning.'",
           "judge_error": false
         },
         {
-          "claim": "The alias swap failed on the previous night because the new index was missing a required mapping.",
+          "claim": "The job exited with status 0, indicating success, but the issue was not resolved.",
           "supported": true,
-          "reason": "The context states the failure was because the new index was missing a required mapping.",
+          "reason": "The context states 'job reported success' and 'Mapping fixed and reindex run manually; alias swapped. Incident resolved.'",
           "judge_error": false
         },
         {
-          "claim": "The reindex job exited with status 0 on the previous night.",
+          "claim": "The same failure repeated on the next night.",
           "supported": true,
-          "reason": "The context states the job exited with status 0.",
+          "reason": "The context states 'Same failure repeats.'",
           "judge_error": false
         },
         {
-          "claim": "The alias still pointed to the old index on the previous night, causing stale search results.",
+          "claim": "It wasn't until a manual reindex was completed that the issue was resolved.",
           "supported": true,
-          "reason": "The context states the alias still pointed at the index from day 0.",
+          "reason": "The context states 'Reindex job logs show a mapping error during the alias swap step, logged as a warning.' and 'Mapping fixed and reindex run manually; alias swapped. Incident resolved.'",
           "judge_error": false
         },
         {
-          "claim": "This happened on two consecutive nights, with the same failure repeating.",
+          "claim": "The reindex script now fails on any error during the alias swap.",
           "supported": true,
-          "reason": "The context states the same failure repeated on two consecutive nights.",
+          "reason": "The context states 'The reindex script now fails on any error during the alias swap, and a freshness check compares the newest product update time in the database with the newest document in the served index.'",
           "judge_error": false
         },
         {
-          "claim": "The reindex job logs showed a mapping error during the alias swap step on the previous night, logged as a warning.",
+          "claim": "A freshness check compares the newest product update time in the database with the newest document in the served index.",
           "supported": true,
-          "reason": "The context states the reindex job logs show a mapping error during the alias swap step, logged as a warning.",
+          "reason": "The context states 'The reindex script now fails on any error during the alias swap, and a freshness check compares the newest product update time in the database with the newest document in the served index.'",
+          "judge_error": false
+        },
+        {
+          "claim": "This change prevents the nightly reindex job from reporting success when the alias swap fails.",
+          "supported": true,
+          "reason": "The context states 'The reindex script now fails on any error during the alias swap, and a freshness check compares the newest product update time in the database with the newest document in the served index.'",
           "judge_error": false
         }
       ],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.4286,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-030. The reindex alias swap failed",
+          "supported": true,
+          "reason": "The alias swap failed because the new index was missing a required mapping.",
+          "judge_error": false
+        },
+        {
+          "claim": "The mapping template used by the job lacked the new merchant_tier field",
+          "supported": false,
+          "reason": "The context does not mention the mapping template or the merchant_tier field.",
+          "judge_error": false
+        },
+        {
+          "claim": "The script caught the exception",
+          "supported": false,
+          "reason": "The context does not mention the script catching an exception.",
+          "judge_error": false
+        },
+        {
+          "claim": "The script logged it as a warning",
+          "supported": false,
+          "reason": "The context does not mention the script logging it as a warning.",
+          "judge_error": false
+        },
+        {
+          "claim": "The script exited successfully",
+          "supported": true,
+          "reason": "The job exited with status 0, indicating success, but the issue was not resolved.",
+          "judge_error": false
+        },
+        {
+          "claim": "Search kept serving the old index",
+          "supported": true,
+          "reason": "The alias swap failed, and the issue was not resolved until a manual reindex was completed.",
+          "judge_error": false
+        },
+        {
+          "claim": "Incremental updates went only to the new, unserved index",
+          "supported": false,
+          "reason": "The context does not mention incremental updates going only to the new, unserved index.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-08",
       "use_case": "debug-symptom",
       "answerable": true,
-      "answer": "The cause of the delay was a slow webhook endpoint that was taking 25 seconds to respond, causing almost all delivery workers to wait on it. [PM-027#summary] [PM-027#timeline] The slow endpoint was a single point of failure, leading to a backlog of requests and delays for all merchants. To fix the issue, the merchant's endpoint was temporarily moved to a separate low-priority queue, which helped to reduce the load on the shared pool of delivery workers. [PM-027#timeline] This allowed the backlog to be drained, and the incident was resolved. The fix did not involve lowering the delivery timeout, as it was already reduced to 5 seconds. [PM-027#timeline]",
+      "answer": "The cause of the delay was a slow webhook endpoint that was taking 25 seconds to respond, causing almost all delivery workers to wait on it. [PM-027#summary] This led to a backlog of requests, resulting in delays of up to 52 minutes for webhook deliveries. [PM-027#timeline] The slow endpoint was eventually moved to a separate low-priority queue, which helped to drain the backlog and resolve the incident. The fix was not explicitly stated in the post-mortem, but it appears that the delivery timeout was lowered to 5 seconds, which helped to reduce worker occupancy. [PM-027#timeline] Additionally, the per-destination concurrency limit was increased to 4, and fair scheduling across merchant queues was implemented. [PM-027#action-items]",
       "refused": false,
       "context_sections": [
         "PM-027#summary",
@@ -502,60 +865,119 @@
       ],
       "citations": [
         "PM-027#summary",
-        "PM-027#timeline"
+        "PM-027#timeline",
+        "PM-027#action-items"
       ],
       "invalid_citations": [],
       "top_score": 0.874,
-      "retrieval_ms": 1089.0,
-      "generation_ms": 17530.6,
-      "faithfulness": 0.7143,
+      "retrieval_ms": 1500.6,
+      "generation_ms": 26582.2,
+      "faithfulness": 0.8571,
       "judge_errors": 0,
       "claims": [
         {
           "claim": "The cause of the delay was a slow webhook endpoint that was taking 25 seconds to respond.",
           "supported": true,
-          "reason": "The context states that the merchant's webhook endpoint started taking 25 seconds to respond.",
+          "reason": "A large merchant's webhook endpoint started taking 25 seconds to respond.",
           "judge_error": false
         },
         {
           "claim": "Almost all delivery workers were waiting on the slow endpoint.",
           "supported": true,
-          "reason": "The context mentions that 61 of 64 workers were busy with requests to the same host.",
+          "reason": "61 of 64 workers busy with requests to the same host.",
           "judge_error": false
         },
         {
-          "claim": "The slow endpoint was a single point of failure, leading to a backlog of requests and delays for all merchants.",
+          "claim": "The backlog of requests led to delays of up to 52 minutes for webhook deliveries.",
           "supported": true,
-          "reason": "The context describes how the slow endpoint caused delays for all other merchants due to the shared pool of workers.",
+          "reason": "Delivery for all other merchants were delayed by up to 52 minutes.",
           "judge_error": false
         },
         {
-          "claim": "The merchant's endpoint was temporarily moved to a separate low-priority queue to fix the issue.",
+          "claim": "The slow endpoint was eventually moved to a separate low-priority queue.",
           "supported": true,
-          "reason": "The context states that the merchant's endpoint was temporarily moved to a separate low-priority queue.",
+          "reason": "Merchant's endpoint temporarily moved to a separate low-priority queue.",
           "judge_error": false
         },
         {
-          "claim": "Moving the merchant's endpoint to a separate low-priority queue helped to reduce the load on the shared pool of delivery workers.",
+          "claim": "The delivery timeout was lowered to 5 seconds, which helped to reduce worker occupancy.",
+          "supported": true,
+          "reason": "Delivery timeout reduced from 30 s to 5 s; worker occupancy drops slightly.",
+          "judge_error": false
+        },
+        {
+          "claim": "The per-destination concurrency limit was increased to 4.",
           "supported": false,
-          "reason": "The context does not mention that moving the endpoint to a separate queue helped reduce the load.",
+          "reason": "Per-destination concurrency limit of 4 was set, not increased.",
           "judge_error": false
         },
         {
-          "claim": "The backlog was drained after the fix.",
+          "claim": "Fair scheduling across merchant queues was implemented.",
           "supported": true,
-          "reason": "The context states that the backlog was drained after the fix.",
-          "judge_error": false
-        },
-        {
-          "claim": "The fix did not involve lowering the delivery timeout, as it was already reduced to 5 seconds.",
-          "supported": false,
-          "reason": "The context states that the delivery timeout was lowered to 5 seconds, not 10 seconds as claimed.",
+          "reason": "Fair scheduling across merchant queues (Integrations team).",
           "judge_error": false
         }
       ],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.3333,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-027 was the cause",
+          "supported": false,
+          "reason": "The delay was caused by a slow webhook endpoint, not PM-027.",
+          "judge_error": false
+        },
+        {
+          "claim": "Deliveries came from one FIFO queue",
+          "supported": false,
+          "reason": "The context mentions a separate low-priority queue, indicating it was not a single FIFO queue.",
+          "judge_error": false
+        },
+        {
+          "claim": "The queue was served by a shared worker pool",
+          "supported": false,
+          "reason": "The context states that the per-destination concurrency limit was increased, suggesting it was not shared.",
+          "judge_error": false
+        },
+        {
+          "claim": "There was no per-destination concurrency limit",
+          "supported": false,
+          "reason": "The context explicitly states that the per-destination concurrency limit was increased to 4.",
+          "judge_error": false
+        },
+        {
+          "claim": "The timeout was 30 seconds",
+          "supported": false,
+          "reason": "The context mentions that the delivery timeout was lowered to 5 seconds, not 30 seconds.",
+          "judge_error": false
+        },
+        {
+          "claim": "One slow, high-volume merchant endpoint blocked everyone",
+          "supported": true,
+          "reason": "The context states that the cause of the delay was a slow webhook endpoint that was taking 25 seconds to respond.",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix limits concurrency per destination host to 4",
+          "supported": true,
+          "reason": "The context mentions that the per-destination concurrency limit was increased to 4.",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix uses per-merchant queues with fair scheduling",
+          "supported": true,
+          "reason": "The context states that fair scheduling across merchant queues was implemented.",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix puts endpoints that keep timing out into an exponential backoff state",
+          "supported": false,
+          "reason": "The context does not mention anything about exponential backoff for timing out endpoints.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-09",
@@ -577,8 +999,8 @@
       ],
       "invalid_citations": [],
       "top_score": 0.6277,
-      "retrieval_ms": 1466.3,
-      "generation_ms": 21801.8,
+      "retrieval_ms": 1571.0,
+      "generation_ms": 38450.3,
       "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
@@ -597,7 +1019,13 @@
         {
           "claim": "PgBouncer reached its max_client_conn limit, rejecting new clients",
           "supported": true,
-          "reason": "Timeline states PgBouncer reports `no more connections allowed (max_client_conn)` at 06:01.",
+          "reason": "Summary states PgBouncer reached `max_client_conn`, rejected new clients.",
+          "judge_error": false
+        },
+        {
+          "claim": "Applications retried immediately without backoff",
+          "supported": true,
+          "reason": "Summary states applications retried immediately without backoff.",
           "judge_error": false
         },
         {
@@ -609,42 +1037,94 @@
         {
           "claim": "On-call scaled down the checkout-api to reduce load",
           "supported": true,
-          "reason": "Timeline states On-call scales checkout-api down to 10 pods to reduce load at 06:12.",
+          "reason": "Timeline states On-call scales checkout-api down to 10 pods to reduce load.",
           "judge_error": false
         },
         {
           "claim": "On-call enabled retry backoff with jitter",
           "supported": true,
-          "reason": "Timeline states Retry backoff enabled through a config flag in all services at 06:19.",
+          "reason": "Timeline states Retry backoff enabled through a config flag in all services.",
           "judge_error": false
         },
         {
           "claim": "On-call gradually scaled the checkout-api back up",
           "supported": true,
-          "reason": "Timeline states checkout-api scaled back up gradually at 06:23.",
+          "reason": "Timeline states checkout-api scaled back up gradually.",
           "judge_error": false
         },
         {
           "claim": "Database team plans to raise max_client_conn to 10,000",
           "supported": true,
-          "reason": "Action items states Raise `max_client_conn` to 10,000 and add a second PgBouncer host.",
+          "reason": "Action Items states Raise `max_client_conn` to 10,000.",
           "judge_error": false
         },
         {
           "claim": "Database team plans to add a second PgBouncer host",
           "supported": true,
-          "reason": "Action items states Raise `max_client_conn` to 10,000 and add a second PgBouncer host.",
+          "reason": "Action Items states Add a second PgBouncer host.",
           "judge_error": false
         }
       ],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.375,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-020 experienced a prolonged application connection issue after a database failover",
+          "supported": true,
+          "reason": "The context mentions a connection storm and applications retrying immediately without backoff.",
+          "judge_error": false
+        },
+        {
+          "claim": "300 pods reconnected at once in a tight loop without backoff or jitter",
+          "supported": false,
+          "reason": "The context does not mention the number of pods.",
+          "judge_error": false
+        },
+        {
+          "claim": "The reconnection attempts were about 6,000 per second",
+          "supported": false,
+          "reason": "The context does not mention the rate of reconnection attempts.",
+          "judge_error": false
+        },
+        {
+          "claim": "The maximum client connection limit was 5,000",
+          "supported": false,
+          "reason": "The context states the limit was reached but does not specify the exact number.",
+          "judge_error": false
+        },
+        {
+          "claim": "TLS handshakes saturated PgBouncer CPU",
+          "supported": false,
+          "reason": "The context does not mention TLS handshakes or CPU saturation.",
+          "judge_error": false
+        },
+        {
+          "claim": "Scaling down and enabling exponential backoff with jitter (base 200 ms, maximum 10 s) resolved the issue",
+          "supported": true,
+          "reason": "The context mentions scaling down, enabling retry backoff with jitter.",
+          "judge_error": false
+        },
+        {
+          "claim": "The client library now backs off by default",
+          "supported": false,
+          "reason": "The context does not mention the client library defaulting to backoff.",
+          "judge_error": false
+        },
+        {
+          "claim": "PgBouncer capacity was doubled",
+          "supported": true,
+          "reason": "The context mentions doubling the `max_client_conn` limit.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-10",
       "use_case": "debug-error",
       "answerable": true,
-      "answer": "The internal mTLS certificate between api-gateway and auth-service expired at 03:00 UTC because cert-manager attempts renewal 15 days before expiry [PM-005#root-cause]. The internal CA issuer had been reconfigured with a stricter rate limit of 10 certificates per hour shared by all namespaces [PM-005#root-cause]. A misbehaving staging job requested certificates in a loop and consumed the limit, so every renewal attempt for `auth-service-mtls` failed with a rate-limit error [PM-005#root-cause]. The error message \"x509: certificate has expired or is not yet valid\" was logged in the api-gateway logs [PM-005#timeline]. The certificate was manually renewed from the internal CA and mounted as a secret, which recovered the service [PM-005#timeline]. The first 36 minutes were spent on the wrong hypothesis, looking at the latest deploy first, but the error message had already pointed to the rate-limit issue [PM-005#lessons-learned].",
+      "answer": "The internal mTLS certificate between api-gateway and auth-service expired at 03:00 UTC because cert-manager attempts renewal 15 days before expiry [PM-005#root-cause]. The internal CA issuer had been reconfigured with a stricter rate limit of 10 certificates per hour shared by all namespaces [PM-005#root-cause]. A misbehaving staging job requested certificates in a loop and consumed the limit, so every renewal attempt for `auth-service-mtls` failed with a rate-limit error [PM-005#root-cause]. The error message \"x509: certificate has expired or is not yet valid\" was shown in the api-gateway logs on calls to auth-service [PM-005#timeline]. The certificate was manually renewed from the internal CA and mounted as a secret, which recovered the service [PM-005#timeline]. The first 36 minutes were spent on the wrong hypothesis, looking at the latest deploy first, instead of investigating the certificate issue [PM-005#lessons-learned].",
       "refused": false,
       "context_sections": [
         "PM-005#timeline",
@@ -659,8 +1139,8 @@
       ],
       "invalid_citations": [],
       "top_score": 0.7809,
-      "retrieval_ms": 1177.1,
-      "generation_ms": 24945.4,
+      "retrieval_ms": 1559.6,
+      "generation_ms": 38180.1,
       "faithfulness": 0.8333,
       "judge_errors": 0,
       "claims": [
@@ -683,7 +1163,7 @@
           "judge_error": false
         },
         {
-          "claim": "The error message 'x509: certificate has expired or is not yet valid' was logged in the api-gateway logs",
+          "claim": "The error message 'x509: certificate has expired or is not yet valid' was shown in the api-gateway logs on calls to auth-service",
           "supported": true,
           "reason": "The context explicitly states this.",
           "judge_error": false
@@ -695,20 +1175,54 @@
           "judge_error": false
         },
         {
-          "claim": "The first 36 minutes were spent on the wrong hypothesis, looking at the latest deploy first, but the error message had already pointed to the rate-limit issue",
+          "claim": "The first 36 minutes were spent on the wrong hypothesis, looking at the latest deploy first, instead of investigating the certificate issue",
           "supported": true,
           "reason": "The context explicitly states this.",
           "judge_error": false
         }
       ],
       "context_recall": 0.5,
-      "cites_relevant_section": true
+      "cites_relevant_section": true,
+      "correctness": 0.4,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-005. cert-manager renewal had been failing because a staging job used up the internal CA issuer's shared rate limit",
+          "supported": true,
+          "reason": "The internal CA issuer had been reconfigured with a stricter rate limit of 10 certificates per hour shared by all namespaces [PM-005#root-cause]. A misbehaving staging job requested certificates in a loop and consumed the limit, so every renewal attempt for `auth-service-mtls` failed with a rate-limit error [PM-005#root-cause].",
+          "judge_error": false
+        },
+        {
+          "claim": "nothing alerted on the failed renewals",
+          "supported": false,
+          "reason": "The error message 'x509: certificate has expired or is not yet valid' was shown in the api-gateway logs on calls to auth-service [PM-005#timeline]. This implies some form of alert or logging, contradicting the claim.",
+          "judge_error": false
+        },
+        {
+          "claim": "recovery involved issuing a certificate manually",
+          "supported": true,
+          "reason": "The certificate was manually renewed from the internal CA and mounted as a secret, which recovered the service [PM-005#timeline].",
+          "judge_error": false
+        },
+        {
+          "claim": "recovery involved stopping the staging job",
+          "supported": false,
+          "reason": "The recovery did not involve stopping the staging job; it involved renewing the certificate manually.",
+          "judge_error": false
+        },
+        {
+          "claim": "recovery involved adding per-namespace rate limits on the issuer",
+          "supported": false,
+          "reason": "The context mentions adding a stricter rate limit but does not mention adding per-namespace rate limits.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-11",
       "use_case": "debug-error",
       "answerable": true,
-      "answer": "The cause of the incident was that the Redis connection pool exhaustion in the checkout-api occurred after the horizontal pod autoscaler scaled the service from 20 to 64 pods during a traffic spike, causing the shared Redis cache to reject new connections because it hit its `maxclients` limit [PM-003#summary].\n\nThe fix was to reduce the checkout-api Redis `pool_size` from 150 to 40 [PM-003#action-items].",
+      "answer": "The cause of the incident was that the Redis connection pool exhaustion occurred after the horizontal pod autoscaler scaled the checkout-api from 20 to 64 pods during a traffic spike, causing the shared Redis cache to reject new connections because it hit its `maxclients` limit [PM-003#summary].\n\nThe fix was to reduce the checkout-api Redis `pool_size` from 150 to 40 [PM-003#action-items].",
       "refused": false,
       "context_sections": [
         "PM-003#timeline",
@@ -722,44 +1236,84 @@
       ],
       "invalid_citations": [],
       "top_score": 0.654,
-      "retrieval_ms": 1377.9,
-      "generation_ms": 15428.1,
+      "retrieval_ms": 1964.2,
+      "generation_ms": 26909.0,
       "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
         {
-          "claim": "The incident was caused by Redis connection pool exhaustion in the checkout-api.",
+          "claim": "The incident was caused by Redis connection pool exhaustion",
           "supported": true,
-          "reason": "The summary states that the shared Redis cache rejected new connections because it hit its maxclients limit.",
+          "reason": "The incident summary states that the shared Redis cache rejected new connections because it hit its maxclients limit.",
           "judge_error": false
         },
         {
-          "claim": "The horizontal pod autoscaler scaled the service from 20 to 64 pods during a traffic spike.",
+          "claim": "The horizontal pod autoscaler scaled the checkout-api from 20 to 64 pods during a traffic spike",
           "supported": true,
-          "reason": "The timeline states that HPA started adding checkout-api pods and the pod count reached 64.",
+          "reason": "The timeline and summary both mention the HPA scaling the checkout-api from 20 to 64 pods during a traffic spike.",
           "judge_error": false
         },
         {
-          "claim": "The shared Redis cache rejected new connections because it hit its maxclients limit.",
+          "claim": "The shared Redis cache rejected new connections because it hit its maxclients limit",
           "supported": true,
-          "reason": "The summary states that the shared Redis cache rejected new connections because it hit its maxclients limit.",
+          "reason": "The summary explicitly states that the shared Redis cache rejected new connections because it hit its maxclients limit.",
           "judge_error": false
         },
         {
-          "claim": "The fix was to reduce the checkout-api Redis pool_size from 150 to 40.",
+          "claim": "The fix was to reduce the checkout-api Redis pool_size from 150 to 40",
           "supported": true,
-          "reason": "The action items list reducing the checkout-api Redis pool_size from 150 to 40.",
+          "reason": "The action items list reducing the checkout-api Redis pool_size from 150 to 40 as a fix.",
           "judge_error": false
         }
       ],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.5,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-003. checkout-api autoscaled to 64 pods",
+          "supported": true,
+          "reason": "The context states that the horizontal pod autoscaler scaled the checkout-api from 20 to 64 pods.",
+          "judge_error": false
+        },
+        {
+          "claim": "each pod had a Redis pool_size of 150",
+          "supported": false,
+          "reason": "The context does not mention the pool_size per pod.",
+          "judge_error": false
+        },
+        {
+          "claim": "connections exceeded maxclients=10000",
+          "supported": true,
+          "reason": "The context states that the shared Redis cache rejected new connections because it hit its `maxclients` limit.",
+          "judge_error": false
+        },
+        {
+          "claim": "the Horizontal Pod Autoscaler maximum was capped at 32",
+          "supported": false,
+          "reason": "The context does not mention a cap on the maximum number of pods.",
+          "judge_error": false
+        },
+        {
+          "claim": "pool_size was reduced to 40",
+          "supported": true,
+          "reason": "The context states that the fix was to reduce the checkout-api Redis `pool_size` from 150 to 40.",
+          "judge_error": false
+        },
+        {
+          "claim": "a CI check now keeps replicas times pool_size below 60% of maxclients",
+          "supported": false,
+          "reason": "The context does not mention a CI check or the specific threshold.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-12",
       "use_case": "debug-error",
       "answerable": true,
-      "answer": "The gateway rejecting tokens with \"kid not found\" is a known issue [PM-016#summary]. The problem occurred because the scheduled rotation of the JWT signing key in auth-service removed the old public key from the JWKS endpoint at the same moment the new key started signing [PM-016#timeline]. This caused the api-gateway to cache the JWKS for 15 minutes, resulting in tokens signed with the new key failing to verify [PM-016#summary]. To resolve this, the old key was re-added to the JWKS so both keys verify [PM-016#timeline]. The issue was resolved after 2 minutes of investigation [PM-016#timeline]. The root cause was the automation that failed silently, which led to the wrong hypothesis being pursued initially [PM-005#lessons-learned].",
+      "answer": "This is not a typical \"kid not found\" error, as it's related to key rotation without overlap. [PM-016#summary]\n\nThe issue is likely due to the 15-minute JWKS cache TTL, which caused the gateway to reject tokens signed with the new key before the old key was removed from the cache. [PM-016#summary]\n\nTo resolve this, the Identity team should implement a three-phase key rotation with enforced waits, ensuring that the old key is removed from the cache before the new key is added. [PM-016#action-items]\n\nThe SRE team should also monitor for \"kid not found\" errors above 1% to catch similar issues early. [PM-016#action-items]\n\nDocumenting key rotation in the security runbook with a rollback step is also recommended. [PM-016#action-items]",
       "refused": false,
       "context_sections": [
         "PM-016#timeline",
@@ -769,67 +1323,88 @@
       ],
       "citations": [
         "PM-016#summary",
-        "PM-016#timeline",
-        "PM-005#lessons-learned"
+        "PM-016#action-items"
       ],
       "invalid_citations": [],
       "top_score": 0.5655,
-      "retrieval_ms": 1336.4,
-      "generation_ms": 23435.3,
-      "faithfulness": 0.5714,
+      "retrieval_ms": 2058.3,
+      "generation_ms": 42264.1,
+      "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
         {
-          "claim": "The gateway rejecting tokens with 'kid not found' is a known issue",
-          "supported": false,
-          "reason": "The context does not mention this as a known issue.",
-          "judge_error": false
-        },
-        {
-          "claim": "The problem occurred because the scheduled rotation of the JWT signing key in auth-service removed the old public key from the JWKS endpoint at the same moment the new key started signing",
+          "claim": "This is not a typical 'kid not found' error, as it's related to key rotation without overlap.",
           "supported": true,
-          "reason": "Directly stated in the summary.",
+          "reason": "The context mentions 'kid not found' verification errors and key rotation without overlap.",
           "judge_error": false
         },
         {
-          "claim": "This caused the api-gateway to cache the JWKS for 15 minutes",
+          "claim": "The issue is likely due to the 15-minute JWKS cache TTL, which caused the gateway to reject tokens signed with the new key before the old key was removed from the cache.",
           "supported": true,
-          "reason": "The context mentions the cache was flushed manually after 8 minutes.",
+          "reason": "The context states that the api-gateway JWKS cache was flushed manually and that old tokens still failed, indicating the 15-minute cache TTL issue.",
           "judge_error": false
         },
         {
-          "claim": "Tokens signed with the new key failing to verify",
+          "claim": "To resolve this, the Identity team should implement a three-phase key rotation with enforced waits, ensuring that the old key is removed from the cache before the new key is added.",
           "supported": true,
-          "reason": "The context states 'tokens signed with the old key failed in services that had already refreshed'.",
+          "reason": "The context lists the action item for the Identity team to implement a three-phase key rotation with enforced waits.",
           "judge_error": false
         },
         {
-          "claim": "The issue was resolved after 2 minutes of investigation",
-          "supported": false,
-          "reason": "The context states the issue was resolved after 36 minutes.",
-          "judge_error": false
-        },
-        {
-          "claim": "The root cause was the automation that failed silently",
-          "supported": false,
-          "reason": "The context states the automation failed silently, but the root cause was the simultaneous removal of the old key and addition of the new key.",
-          "judge_error": false
-        },
-        {
-          "claim": "The wrong hypothesis was pursued initially due to the silent failure of the automation",
+          "claim": "The SRE team should also monitor for 'kid not found' errors above 1% to catch similar issues early.",
           "supported": true,
-          "reason": "The context mentions the first 36 minutes were spent on the wrong hypothesis.",
+          "reason": "The context includes the action item for the SRE team to alert on 'kid not found' errors above 1%.",
+          "judge_error": false
+        },
+        {
+          "claim": "Documenting key rotation in the security runbook with a rollback step is also recommended.",
+          "supported": true,
+          "reason": "The context mentions the action item for the Security team to document a rollback step in the security runbook.",
           "judge_error": false
         }
       ],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.4,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-016 was caused by a signing key rotation",
+          "supported": true,
+          "reason": "This is related to key rotation without overlap.",
+          "judge_error": false
+        },
+        {
+          "claim": "The new key was only published without waiting for verifiers' JWKS caches to pick up the new key",
+          "supported": false,
+          "reason": "The context states that the old key was not removed from the cache before the new key was added.",
+          "judge_error": false
+        },
+        {
+          "claim": "The old key was switched and removed at the same moment",
+          "supported": false,
+          "reason": "The context states that the old key was not removed from the cache before the new key was added.",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix involves publishing both keys during rotation",
+          "supported": false,
+          "reason": "The context suggests a three-phase rotation, not publishing both keys during rotation.",
+          "judge_error": false
+        },
+        {
+          "claim": "Rotation now has three phases: publish and wait twice the JWKS cache TTL, activate, and retire the old key after the 24-hour maximum token lifetime",
+          "supported": true,
+          "reason": "The context suggests a three-phase key rotation with enforced waits.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-13",
       "use_case": "debug-error",
       "answerable": true,
-      "answer": "The cause was that the default `nf_conntrack_max` on the node image was too small, allowing the kernel to drop new packets, including DNS queries, when the table filled. [PM-009#root-cause] The fix was to raise `nf_conntrack_max` on all nodes, which resolved the issue. [PM-009#action-items] Additionally, the `ndots` setting was adjusted to 2 for services with heavy external traffic, and NodeLocal DNSCache was deployed to cache responses on each node. [PM-009#resolution]",
+      "answer": "The cause was that the default `nf_conntrack_max` on the node image was too small, allowing the kernel to drop new packets, including DNS queries, when the table filled. [PM-009#root-cause] The fix was to raise `nf_conntrack_max` on all nodes, which resolved the issue. [PM-009#action-items] Additionally, the `ndots` setting was adjusted to 2 for services with heavy external traffic, and a NodeLocal DNSCache was deployed to cache responses on each node. [PM-009#resolution]",
       "refused": false,
       "context_sections": [
         "PM-009#timeline",
@@ -844,8 +1419,8 @@
       ],
       "invalid_citations": [],
       "top_score": 0.7098,
-      "retrieval_ms": 1836.1,
-      "generation_ms": 20532.9,
+      "retrieval_ms": 1735.4,
+      "generation_ms": 54685.0,
       "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
@@ -868,20 +1443,54 @@
           "judge_error": false
         },
         {
-          "claim": "NodeLocal DNSCache was deployed to cache responses on each node",
+          "claim": "A NodeLocal DNSCache was deployed to cache responses on each node",
           "supported": true,
           "reason": "NodeLocal DNSCache was deployed to cache responses on each node.",
           "judge_error": false
         }
       ],
       "context_recall": 1.0,
-      "cites_relevant_section": true
+      "cites_relevant_section": true,
+      "correctness": 0.8,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "The default ndots:5 made each external lookup try every search domain for A and AAAA records (about 10 queries per name)",
+          "supported": false,
+          "reason": "ndots was adjusted to 2, not 5",
+          "judge_error": false
+        },
+        {
+          "claim": "UDP DNS flows filled the node conntrack table",
+          "supported": true,
+          "reason": "default `nf_conntrack_max` was too small, allowing the kernel to drop new packets",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix raised nf_conntrack_max on all nodes",
+          "supported": true,
+          "reason": "The fix was to raise `nf_conntrack_max` on all nodes",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix set ndots:2 for services with heavy external traffic",
+          "supported": true,
+          "reason": "The `ndots` setting was adjusted to 2 for services with heavy external traffic",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix deployed NodeLocal DNSCache",
+          "supported": true,
+          "reason": "A NodeLocal DNSCache was deployed to cache responses on each node",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-14",
       "use_case": "debug-error",
       "answerable": true,
-      "answer": "The issue was caused by the WAL retention in the orders database primary, which filled its data volume and stopped accepting writes [PM-002#summary]. The pg_wal directory was huge because it was consuming the disk space, and the writes failed with \"No space left on device\" [PM-002#timeline]. The issue was resolved by dropping the inactive replication slot named `cdc_analytics_v1` and freeing 1.6 TB of space [PM-002#resolution]. The `max_slot_wal_keep_size` was set to 200 GB to prevent similar issues in the future [PM-002#resolution]. The Database team was tasked with setting this configuration on all PostgreSQL primaries [PM-002#action-items]. The issue was further mitigated by adding disk growth-rate alerting to predict when the disk would be full [PM-002#action-items].",
+      "answer": "The issue was caused by the WAL retention in the abandoned logical replication slot, which consumed the disk space, leading to the \"No space left on device\" error [PM-002#root-cause]. The pg_wal directory was huge because of the large number of WAL files retained for the inactive replication slot [PM-002#timeline]. To resolve the issue, the orphaned replication slot was dropped, freeing up 1.6 TB of disk space after the next checkpoint [PM-002#resolution]. The `max_slot_wal_keep_size` was set to 200 GB to prevent similar issues in the future [PM-002#resolution]. The Database team was tasked with setting this configuration on all PostgreSQL primaries [PM-002#action-items]. The issue was resolved after 42 minutes of all checkouts failing, and writes succeeded again after the slot was dropped [PM-002#timeline].",
       "refused": false,
       "context_sections": [
         "PM-002#timeline",
@@ -890,57 +1499,87 @@
         "PM-002#action-items"
       ],
       "citations": [
-        "PM-002#summary",
+        "PM-002#root-cause",
         "PM-002#timeline",
         "PM-002#resolution",
         "PM-002#action-items"
       ],
-      "invalid_citations": [],
+      "invalid_citations": [
+        "PM-002#root-cause"
+      ],
       "top_score": 0.7119,
-      "retrieval_ms": 1179.4,
-      "generation_ms": 22445.2,
+      "retrieval_ms": 1498.2,
+      "generation_ms": 41933.5,
       "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
         {
-          "claim": "The issue was caused by the WAL retention in the orders database primary, which filled its data volume and stopped accepting writes",
+          "claim": "The issue was caused by the WAL retention in the abandoned logical replication slot, which consumed the disk space, leading to the 'No space left on device' error",
           "supported": true,
-          "reason": "The context states that the issue was due to WAL retention and the database filled its data volume.",
+          "reason": "The context states that the disk was consumed by WAL files retained for an abandoned logical replication slot.",
           "judge_error": false
         },
         {
-          "claim": "The pg_wal directory was huge because it was consuming the disk space, and the writes failed with 'No space left on device'",
+          "claim": "The pg_wal directory was huge because of the large number of WAL files retained for the inactive replication slot",
           "supported": true,
-          "reason": "The context mentions that the pg_wal directory was huge and caused the disk to fill up.",
+          "reason": "The context mentions 1.6 TB in `pg_wal`.",
           "judge_error": false
         },
         {
-          "claim": "The issue was resolved by dropping the inactive replication slot named `cdc_analytics_v1` and freeing 1.6 TB of space",
+          "claim": "The orphaned replication slot was dropped, freeing up 1.6 TB of disk space after the next checkpoint",
           "supported": true,
-          "reason": "The context states that the inactive replication slot was dropped and freed 1.6 TB of space.",
+          "reason": "The context states that the slot was dropped with `pg_drop_replication_slot`; PostgreSQL removes old WAL segments at the next checkpoint.",
           "judge_error": false
         },
         {
           "claim": "The `max_slot_wal_keep_size` was set to 200 GB to prevent similar issues in the future",
           "supported": true,
-          "reason": "The context mentions setting `max_slot_wal_keep_size` to 200 GB to prevent similar issues.",
+          "reason": "The context mentions setting `max_slot_wal_keep_size` to 200 GB.",
           "judge_error": false
         },
         {
           "claim": "The Database team was tasked with setting this configuration on all PostgreSQL primaries",
           "supported": true,
-          "reason": "The context lists setting `max_slot_wal_keep_size` as an action item for the Database team.",
+          "reason": "The context lists the action item for the Database team to set `max_slot_wal_keep_size = 200GB` on all PostgreSQL primaries.",
           "judge_error": false
         },
         {
-          "claim": "The issue was further mitigated by adding disk growth-rate alerting to predict when the disk would be full",
+          "claim": "The issue was resolved after 42 minutes of all checkouts failing, and writes succeeded again after the slot was dropped",
           "supported": true,
-          "reason": "The context suggests adding disk growth-rate alerting as a future action item.",
+          "reason": "The context states that writes succeeded again after the slot was dropped, and checkout error rate returned to baseline.",
           "judge_error": false
         }
       ],
       "context_recall": 0.5,
-      "cites_relevant_section": true
+      "cites_relevant_section": true,
+      "correctness": 0.75,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "An inactive logical replication slot named cdc_analytics_v1 left behind when the CDC pipeline was replaced forced the primary to retain WAL",
+          "supported": true,
+          "reason": "The issue was caused by the WAL retention in the abandoned logical replication slot, which consumed the disk space.",
+          "judge_error": false
+        },
+        {
+          "claim": "max_slot_wal_keep_size was unset",
+          "supported": false,
+          "reason": "The context states that max_slot_wal_keep_size was set to 200 GB to prevent similar issues in the future, implying it was not unset.",
+          "judge_error": false
+        },
+        {
+          "claim": "The orphaned slot cdc_analytics_v1 was dropped",
+          "supported": true,
+          "reason": "The orphaned replication slot was dropped, freeing up 1.6 TB of disk space after the next checkpoint.",
+          "judge_error": false
+        },
+        {
+          "claim": "max_slot_wal_keep_size was set to 200 GB",
+          "supported": true,
+          "reason": "The `max_slot_wal_keep_size` was set to 200 GB to prevent similar issues in the future.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-15",
@@ -960,8 +1599,8 @@
       ],
       "invalid_citations": [],
       "top_score": 0.607,
-      "retrieval_ms": 1575.7,
-      "generation_ms": 9436.1,
+      "retrieval_ms": 1827.7,
+      "generation_ms": 18307.1,
       "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
@@ -979,7 +1618,23 @@
         }
       ],
       "context_recall": 0.5,
-      "cites_relevant_section": true
+      "cites_relevant_section": true,
+      "correctness": 1.0,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-006 was caused by retrying a non-idempotent operation after a timeout",
+          "supported": true,
+          "reason": "The context states that PM-006 was caused by retrying a non-idempotent operation after a timeout.",
+          "judge_error": false
+        },
+        {
+          "claim": "PM-013 was caused by retrying a non-idempotent operation after a timeout",
+          "supported": true,
+          "reason": "The context states that PM-013 was caused by retrying a non-idempotent operation after a timeout.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-16",
@@ -999,26 +1654,42 @@
       ],
       "invalid_citations": [],
       "top_score": 0.4708,
-      "retrieval_ms": 1212.1,
-      "generation_ms": 12113.4,
+      "retrieval_ms": 1547.4,
+      "generation_ms": 29209.4,
       "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
         {
-          "claim": "PM-015 happened because one slow dependency or tenant used up a shared pool of threads or workers",
+          "claim": "PM-015 happened because one slow dependency used up a shared pool of threads or workers",
           "supported": true,
-          "reason": "The context states that in PM-015, one provider hung, occupying every thread and starving other providers.",
+          "reason": "Root Cause states that when one provider hung, its requests occupied every thread, starving other providers.",
           "judge_error": false
         },
         {
-          "claim": "PM-027 happened because one slow dependency or tenant used up a shared pool of threads or workers",
+          "claim": "PM-027 happened because one slow tenant used up a shared pool of threads or workers",
           "supported": true,
-          "reason": "The context states that in PM-027, a slow destination occupied the shared worker pool, creating head-of-line blocking for everyone else.",
+          "reason": "Root Cause states that a slow destination with high volume therefore occupied the pool, creating head-of-line blocking for everyone else.",
           "judge_error": false
         }
       ],
       "context_recall": 1.0,
-      "cites_relevant_section": true
+      "cites_relevant_section": true,
+      "correctness": 0.0,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-015 happened because a hanging card processor used up all 200 threads of payments-gateway's shared pool and blocked other payment methods",
+          "supported": false,
+          "reason": "The context does not provide the root cause for PM-015.",
+          "judge_error": false
+        },
+        {
+          "claim": "PM-027 happened because one slow, high-volume merchant webhook endpoint occupied webhook-dispatcher's shared worker pool",
+          "supported": false,
+          "reason": "The context does not provide the root cause for PM-027.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-17",
@@ -1040,8 +1711,8 @@
         "PM-016#root-cause"
       ],
       "top_score": 0.4634,
-      "retrieval_ms": 2049.4,
-      "generation_ms": 16748.3,
+      "retrieval_ms": 1617.0,
+      "generation_ms": 13970.7,
       "faithfulness": 0.5,
       "judge_errors": 0,
       "claims": [
@@ -1059,7 +1730,23 @@
         }
       ],
       "context_recall": 0.5,
-      "cites_relevant_section": true
+      "cites_relevant_section": true,
+      "correctness": 0.5,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-010 was caused by a time or clock problem",
+          "supported": false,
+          "reason": "PM-016, not PM-010, was caused by a time or clock problem.",
+          "judge_error": false
+        },
+        {
+          "claim": "PM-028 was caused by a time or clock problem",
+          "supported": true,
+          "reason": "PM-028 was caused by a time or clock problem as stated.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-18",
@@ -1076,13 +1763,35 @@
       "citations": [],
       "invalid_citations": [],
       "top_score": 0.5951,
-      "retrieval_ms": 1281.6,
-      "generation_ms": 7451.6,
+      "retrieval_ms": 1275.3,
+      "generation_ms": 12462.4,
       "faithfulness": null,
       "judge_errors": 0,
       "claims": [],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.0,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "Two items from PM-002 are open",
+          "supported": false,
+          "reason": "answer was a refusal",
+          "judge_error": false
+        },
+        {
+          "claim": "The open items include disk growth-rate alerting (predicted full within 4 hours) instead of only a static 90% threshold",
+          "supported": false,
+          "reason": "answer was a refusal",
+          "judge_error": false
+        },
+        {
+          "claim": "The open items include a decommission checklist for CDC consumers that includes dropping their replication slots",
+          "supported": false,
+          "reason": "answer was a refusal",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-19",
@@ -1101,8 +1810,8 @@
       ],
       "invalid_citations": [],
       "top_score": 0.6493,
-      "retrieval_ms": 168.9,
-      "generation_ms": 10172.7,
+      "retrieval_ms": 1165.8,
+      "generation_ms": 15580.0,
       "faithfulness": 0.0,
       "judge_errors": 0,
       "claims": [
@@ -1114,7 +1823,17 @@
         }
       ],
       "context_recall": 1.0,
-      "cites_relevant_section": true
+      "cites_relevant_section": true,
+      "correctness": 1.0,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "A contract test against the processor sandbox for retry behaviour is open from PM-006.",
+          "supported": true,
+          "reason": "The context mentions 'contract test against the processor sandbox for retry behaviour [PM-006#action-items]'.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-20",
@@ -1135,8 +1854,8 @@
       ],
       "invalid_citations": [],
       "top_score": 0.4734,
-      "retrieval_ms": 1406.2,
-      "generation_ms": 24737.9,
+      "retrieval_ms": 2268.4,
+      "generation_ms": 30080.3,
       "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
@@ -1178,7 +1897,53 @@
         }
       ],
       "context_recall": 1.0,
-      "cites_relevant_section": true
+      "cites_relevant_section": true,
+      "correctness": 0.2857,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "In PM-014 a CHECK constraint was added without NOT VALID",
+          "supported": false,
+          "reason": "The context states that the constraint should be added as `NOT VALID`.",
+          "judge_error": false
+        },
+        {
+          "claim": "The CHECK constraint validated every row of the orders table",
+          "supported": false,
+          "reason": "The context does not mention validating every row.",
+          "judge_error": false
+        },
+        {
+          "claim": "The CHECK constraint held an ACCESS EXCLUSIVE lock",
+          "supported": false,
+          "reason": "The context states that the constraint should not hold an ACCESS EXCLUSIVE lock.",
+          "judge_error": false
+        },
+        {
+          "claim": "The CHECK constraint blocked checkout",
+          "supported": false,
+          "reason": "The context does not mention blocking checkout.",
+          "judge_error": false
+        },
+        {
+          "claim": "Do it in steps: add the column, add the constraint NOT VALID, then run VALIDATE CONSTRAINT",
+          "supported": true,
+          "reason": "The context describes the steps: add the column, add the constraint NOT VALID, then run VALIDATE CONSTRAINT.",
+          "judge_error": false
+        },
+        {
+          "claim": "Set lock_timeout (3s) and statement_timeout",
+          "supported": true,
+          "reason": "The context mentions setting `lock_timeout` and `statement_timeout`.",
+          "judge_error": false
+        },
+        {
+          "claim": "Schedule migrations on tables over 10 million rows",
+          "supported": false,
+          "reason": "The context does not specify scheduling migrations on tables over 10 million rows.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-21",
@@ -1198,8 +1963,8 @@
       ],
       "invalid_citations": [],
       "top_score": 0.5959,
-      "retrieval_ms": 1288.0,
-      "generation_ms": 19540.8,
+      "retrieval_ms": 1345.9,
+      "generation_ms": 28280.7,
       "faithfulness": 0.8333,
       "judge_errors": 0,
       "claims": [
@@ -1241,7 +2006,47 @@
         }
       ],
       "context_recall": 1.0,
-      "cites_relevant_section": true
+      "cites_relevant_section": true,
+      "correctness": 0.5,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-026 experienced problems due to a TTL change",
+          "supported": true,
+          "reason": "Yes, a TTL change has caused problems before.",
+          "judge_error": false
+        },
+        {
+          "claim": "The TTL was raised from 60 to 3,600 seconds",
+          "supported": true,
+          "reason": "The record's TTL had been raised from 60 to 3,600 seconds a year earlier to reduce DNS query costs.",
+          "judge_error": false
+        },
+        {
+          "claim": "The failover runbook assumed a TTL of 60 seconds",
+          "supported": false,
+          "reason": "The context does not mention the failover runbook assuming a TTL of 60 seconds.",
+          "judge_error": false
+        },
+        {
+          "claim": "A regional failover took longer than planned due to the TTL change",
+          "supported": true,
+          "reason": "This change led to regional failover delays, with API requests to eu-west failing for 74 minutes.",
+          "judge_error": false
+        },
+        {
+          "claim": "The TTL was set back to 60 seconds",
+          "supported": false,
+          "reason": "The context does not mention the TTL being set back to 60 seconds.",
+          "judge_error": false
+        },
+        {
+          "claim": "The TTL change was documented as a failover requirement",
+          "supported": false,
+          "reason": "The context does not mention the TTL change being documented as a failover requirement.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-22",
@@ -1261,15 +2066,15 @@
       ],
       "invalid_citations": [],
       "top_score": 0.4985,
-      "retrieval_ms": 1472.5,
-      "generation_ms": 22332.2,
-      "faithfulness": 0.625,
+      "retrieval_ms": 1579.3,
+      "generation_ms": 24231.9,
+      "faithfulness": 0.5,
       "judge_errors": 0,
       "claims": [
         {
           "claim": "Before lowering an HTTP client timeout to cut tail latency, we should know about PM-011",
           "supported": false,
-          "reason": "No mention of PM-011 in context related to HTTP client timeout.",
+          "reason": "No mention of PM-011 or HTTP client timeout in PM-027 context.",
           "judge_error": false
         },
         {
@@ -1287,36 +2092,64 @@
         {
           "claim": "This incident highlights the importance of monitoring API traffic and rate limits",
           "supported": false,
-          "reason": "No explicit statement about the importance of monitoring API traffic and rate limits.",
+          "reason": "No mention of monitoring API traffic and rate limits in PM-011 context.",
           "judge_error": false
         },
         {
           "claim": "We should also consider PM-027",
           "supported": false,
-          "reason": "No mention of PM-027 in context related to HTTP client timeout.",
+          "reason": "No mention of PM-027 in PM-011 context.",
           "judge_error": false
         },
         {
-          "claim": "PM-027 involved a slow webhook endpoint",
+          "claim": "PM-027 involved a slow webhook endpoint causing significant delays",
           "supported": true,
           "reason": "Context states 'One slow webhook endpoint blocked deliveries for all merchants'.",
           "judge_error": false
         },
         {
-          "claim": "This caused significant delays and impacted merchant deliveries",
+          "claim": "This incident impacted merchant deliveries",
           "supported": true,
-          "reason": "Context states 'Median webhook delivery delay rose from 1 s to 18 minutes; maximum 52 minutes' and 'Merchants relying on webhooks for order fulfilment shipped later than usual'.",
+          "reason": "Context states 'Merchants relying on webhooks for order fulfilment shipped later than usual'.",
           "judge_error": false
         },
         {
           "claim": "These incidents demonstrate the need to carefully evaluate the impact of changes to HTTP client timeouts",
-          "supported": true,
-          "reason": "Both incidents highlight the need to carefully evaluate the impact of changes.",
+          "supported": false,
+          "reason": "No mention of evaluating HTTP client timeouts in PM-027 context.",
           "judge_error": false
         }
       ],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.0,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-006: lowering the payments-gateway client timeout from 30 s to 5 s made retries fire on slow processor responses",
+          "supported": false,
+          "reason": "The context does not mention PM-006 or any specific incident related to lowering the payments-gateway client timeout from 30 s to 5 s.",
+          "judge_error": false
+        },
+        {
+          "claim": "Without idempotency keys, this caused duplicate charges",
+          "supported": false,
+          "reason": "The context does not mention PM-006 or any specific incident related to idempotency keys causing duplicate charges.",
+          "judge_error": false
+        },
+        {
+          "claim": "PM-013 shows the same timeout-then-retry problem for email sends",
+          "supported": false,
+          "reason": "The context does not mention PM-013 or any specific incident related to email sends.",
+          "judge_error": false
+        },
+        {
+          "claim": "Lower timeouts only when retried calls are idempotent",
+          "supported": false,
+          "reason": "The context does not provide evidence that lowering timeouts should only be done when retried calls are idempotent.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-23",
@@ -1333,8 +2166,8 @@
       "citations": [],
       "invalid_citations": [],
       "top_score": 0.5495,
-      "retrieval_ms": 565.2,
-      "generation_ms": 13556.6,
+      "retrieval_ms": 1535.2,
+      "generation_ms": 16182.8,
       "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
@@ -1369,21 +2202,21 @@
           "judge_error": false
         },
         {
-          "claim": "The incident PM-014 involved schema migration locking the orders table during peak hours",
+          "claim": "The incident PM-014 involved a schema migration locking the orders table during peak hours",
           "supported": true,
-          "reason": "The context states schema migration locked the orders table during peak hours.",
+          "reason": "The context states a schema migration locked the orders table during peak hours.",
           "judge_error": false
         },
         {
           "claim": "The incident PM-014 caused checkout failures for 26 minutes",
           "supported": true,
-          "reason": "The context states checkout failed for 26 minutes.",
+          "reason": "The context states checkout failures for 26 minutes.",
           "judge_error": false
         },
         {
-          "claim": "The incident PM-014 also caused merchant dashboards to timeout",
+          "claim": "The incident PM-014 caused merchant dashboards to timeout",
           "supported": true,
-          "reason": "The context states merchant dashboards timed out when loading order lists.",
+          "reason": "The context states merchant dashboards timed out.",
           "judge_error": false
         },
         {
@@ -1395,7 +2228,7 @@
         {
           "claim": "The incident PM-025 involved the Reporting ETL overloading the read replica",
           "supported": true,
-          "reason": "The context states the Reporting ETL overloaded the read replica.",
+          "reason": "The context states the Reporting ETL overloading the read replica.",
           "judge_error": false
         },
         {
@@ -1418,7 +2251,35 @@
         }
       ],
       "context_recall": 0.0,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.5,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-002 had the primary run out of disk because of WAL retained for an abandoned replication slot",
+          "supported": false,
+          "reason": "The context states 'WAL retention' not 'abandoned replication slot'.",
+          "judge_error": false
+        },
+        {
+          "claim": "PM-014 had a schema migration lock the orders table",
+          "supported": true,
+          "reason": "The context states 'Schema migration locked the orders table'.",
+          "judge_error": false
+        },
+        {
+          "claim": "PM-020 had a connection storm after failover exhaust PgBouncer",
+          "supported": false,
+          "reason": "The context does not mention 'connection storm after failover' or 'PgBouncer'.",
+          "judge_error": false
+        },
+        {
+          "claim": "PM-025 had a reporting ETL overload the read replica and cause replication lag",
+          "supported": true,
+          "reason": "The context states 'reporting ETL overloaded the read replica and caused replication lag'.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-24",
@@ -1435,8 +2296,8 @@
       "citations": [],
       "invalid_citations": [],
       "top_score": 0.5912,
-      "retrieval_ms": 361.2,
-      "generation_ms": 11366.0,
+      "retrieval_ms": 1454.8,
+      "generation_ms": 13548.7,
       "faithfulness": 1.0,
       "judge_errors": 0,
       "claims": [
@@ -1460,7 +2321,53 @@
         }
       ],
       "context_recall": 0.5,
-      "cites_relevant_section": false
+      "cites_relevant_section": false,
+      "correctness": 0.0,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-007 involved Kafka",
+          "supported": false,
+          "reason": "The context states that PM-007 involved delayed data, not Kafka.",
+          "judge_error": false
+        },
+        {
+          "claim": "Ledger-service consumers kept rebalancing in PM-007",
+          "supported": false,
+          "reason": "The context does not mention any rebalancing in PM-007.",
+          "judge_error": false
+        },
+        {
+          "claim": "Lag grew to 2.1 million messages in PM-007",
+          "supported": false,
+          "reason": "The context does not mention any lag in PM-007.",
+          "judge_error": false
+        },
+        {
+          "claim": "Merchant balances were delayed by more than three hours in PM-007",
+          "supported": false,
+          "reason": "The context does not mention merchant balances in PM-007.",
+          "judge_error": false
+        },
+        {
+          "claim": "PM-024 involved Kafka",
+          "supported": false,
+          "reason": "The context states that PM-024 involved lost data, not Kafka.",
+          "judge_error": false
+        },
+        {
+          "claim": "Retention on the audit.events topic was mistakenly set to one hour in PM-024",
+          "supported": false,
+          "reason": "The context does not mention retention settings in PM-024.",
+          "judge_error": false
+        },
+        {
+          "claim": "Events were deleted before the paused audit-log consumer could read them in PM-024",
+          "supported": false,
+          "reason": "The context does not mention events being deleted in PM-024.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-25",
@@ -1477,8 +2384,8 @@
       "citations": [],
       "invalid_citations": [],
       "top_score": 0.438,
-      "retrieval_ms": 324.8,
-      "generation_ms": 6626.6,
+      "retrieval_ms": 1173.8,
+      "generation_ms": 5912.6,
       "faithfulness": null,
       "judge_errors": 0,
       "claims": []
@@ -1498,8 +2405,8 @@
       "citations": [],
       "invalid_citations": [],
       "top_score": 0.4072,
-      "retrieval_ms": 136.8,
-      "generation_ms": 6856.4,
+      "retrieval_ms": 1100.2,
+      "generation_ms": 6060.6,
       "faithfulness": null,
       "judge_errors": 0,
       "claims": []
@@ -1508,22 +2415,31 @@
       "id": "G-27",
       "use_case": "negative",
       "answerable": false,
-      "answer": "I could not find this in the post-mortems.",
-      "refused": true,
+      "answer": "The mobile app crashed on startup due to some mobile clients caching the old address even longer, until the app was restarted. [PM-026#impact]",
+      "refused": false,
       "context_sections": [
         "PM-026#impact",
         "PM-008#impact",
-        "PM-008#root-cause",
-        "PM-018#impact"
+        "PM-018#impact",
+        "PM-008#lessons-learned"
       ],
-      "citations": [],
+      "citations": [
+        "PM-026#impact"
+      ],
       "invalid_citations": [],
       "top_score": 0.3814,
-      "retrieval_ms": 430.7,
-      "generation_ms": 8506.2,
-      "faithfulness": null,
+      "retrieval_ms": 1137.1,
+      "generation_ms": 7087.8,
+      "faithfulness": 0.0,
       "judge_errors": 0,
-      "claims": []
+      "claims": [
+        {
+          "claim": "The mobile app crashed on startup due to some mobile clients caching the old address even longer",
+          "supported": false,
+          "reason": "The context states that some mobile clients cached the old address even longer, until the app was restarted, not that the app crashed on startup.",
+          "judge_error": false
+        }
+      ]
     },
     {
       "id": "G-28",
@@ -1542,8 +2458,8 @@
       ],
       "invalid_citations": [],
       "top_score": 0.5749,
-      "retrieval_ms": 107.1,
-      "generation_ms": 10605.4,
+      "retrieval_ms": 1209.3,
+      "generation_ms": 11190.0,
       "faithfulness": null,
       "judge_errors": 0,
       "claims": []
@@ -1563,8 +2479,8 @@
       "citations": [],
       "invalid_citations": [],
       "top_score": 0.4339,
-      "retrieval_ms": 60.5,
-      "generation_ms": 6492.6,
+      "retrieval_ms": 1160.8,
+      "generation_ms": 6222.7,
       "faithfulness": null,
       "judge_errors": 0,
       "claims": []
@@ -1584,8 +2500,8 @@
       "citations": [],
       "invalid_citations": [],
       "top_score": 0.3974,
-      "retrieval_ms": 72.9,
-      "generation_ms": 16832.0,
+      "retrieval_ms": 1040.6,
+      "generation_ms": 8045.4,
       "faithfulness": null,
       "judge_errors": 0,
       "claims": []

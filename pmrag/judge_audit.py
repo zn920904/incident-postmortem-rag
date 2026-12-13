@@ -33,7 +33,8 @@ AUDIT_DIR = PROJECT_ROOT / "results" / "judge_audit"
 SHEET = PROJECT_ROOT / "reports" / "judge_audit_sheet.md"
 SEED = 20261213
 PER_STRATUM = 20
-HUMAN_LINE = re.compile(r"^Human:\s*(\S*)", re.IGNORECASE)
+# The verdict is the first word after "Human:"; a reason may follow, with or without a space ("Yes(...)").
+HUMAN_LINE = re.compile(r"^Human:\s*(?:(yes|no|y|n|supported|unsupported)\b)?", re.IGNORECASE)
 ITEM_LINE = re.compile(r"^\*\*(J-\d{2})\*\*")
 
 
@@ -113,7 +114,7 @@ def parse_sheet(text: str) -> dict[str, bool | None]:
             continue
         h = HUMAN_LINE.match(line)
         if h and current:
-            word = h.group(1).lower().strip(".,")
+            word = (h.group(1) or "").lower()
             answers[current] = True if word in ("yes", "y", "supported") else False if word in ("no", "n", "unsupported") else None
             current = None
     return answers

@@ -1,0 +1,117 @@
+{
+  "items_scored": 40,
+  "items_missing": [],
+  "sample_agreement": 0.675,
+  "strata": {
+    "judge_supported": {
+      "n": 20,
+      "human_agrees": 16,
+      "agreement": 0.8
+    },
+    "judge_unsupported": {
+      "n": 20,
+      "human_agrees": 11,
+      "agreement": 0.55
+    }
+  },
+  "population_claims": {
+    "judge_supported": 105,
+    "judge_unsupported": 26
+  },
+  "estimated_agreement_all_claims": 0.7504,
+  "judge_false_rejections": 9,
+  "judge_false_acceptances": 4,
+  "disagreements": [
+    {
+      "item": "J-01",
+      "question": "G-01",
+      "claim": "This issue has been seen before",
+      "judge": false,
+      "human": true
+    },
+    {
+      "item": "J-02",
+      "question": "G-01",
+      "claim": "The first pods were restarted with OOMKilled after 35 minutes",
+      "judge": false,
+      "human": true
+    },
+    {
+      "item": "J-08",
+      "question": "G-03",
+      "claim": "This incident has happened before, specifically PM-016",
+      "judge": false,
+      "human": true
+    },
+    {
+      "item": "J-14",
+      "question": "G-04",
+      "claim": "The Helm chart change caused the catalog-api requests to fail for about 2 minutes",
+      "judge": false,
+      "human": true
+    },
+    {
+      "item": "J-16",
+      "question": "G-06",
+      "claim": "The issue was caused by a clock drift on a node",
+      "judge": false,
+      "human": true
+    },
+    {
+      "item": "J-19",
+      "question": "G-07",
+      "claim": "The nightly reindex job reported success on the previous night.",
+      "judge": false,
+      "human": true
+    },
+    {
+      "item": "J-24",
+      "question": "G-09",
+      "claim": "Database team plans to add a second PgBouncer host",
+      "judge": true,
+      "human": false
+    },
+    {
+      "item": "J-30",
+      "question": "G-14",
+      "claim": "The issue was further mitigated by adding disk growth-rate alerting to predict when the disk would be full",
+      "judge": true,
+      "human": false
+    },
+    {
+      "item": "J-31",
+      "question": "G-19",
+      "claim": "The contract test against the processor sandbox for retry behaviour has not been done yet",
+      "judge": false,
+      "human": true
+    },
+    {
+      "item": "J-32",
+      "question": "G-20",
+      "claim": "This approach allows for faster validation and reduces the risk of a full outage",
+      "judge": true,
+      "human": false
+    },
+    {
+      "item": "J-33",
+      "question": "G-21",
+      "claim": "A TTL change has caused problems before",
+      "judge": false,
+      "human": true
+    },
+    {
+      "item": "J-36",
+      "question": "G-22",
+      "claim": "We should also consider PM-027",
+      "judge": false,
+      "human": true
+    },
+    {
+      "item": "J-37",
+      "question": "G-22",
+      "claim": "These incidents demonstrate the need to carefully evaluate the impact of changes to HTTP client timeouts",
+      "judge": true,
+      "human": false
+    }
+  ]
+}

@@ -7,7 +7,7 @@ ifeq ($(UNAME_S),Linux)
 TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
 endif
 
-.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents
+.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents holdout-retrieval holdout-generation
 
 install:  ## Install torch, then pinned runtime and dev dependencies
 	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
@@ -57,3 +57,10 @@ judge-audit-score:  ## Compare the filled judge audit sheet with the judge's ver
 
 eval-generation-incidents:  ## Generation evaluation giving the LLM the top 2 whole incidents (calls Ollama, slow)
 	$(PYTHON) -m pmrag.evaluate generation --method dense --context incidents
+
+holdout-retrieval:  ## ONE-TIME final check: all retrieval methods on the holdout set (writes reports/compare_holdout.md)
+	$(PYTHON) -m pmrag.evaluate compare --set holdout --final
+
+holdout-generation:  ## ONE-TIME final check: generation on the holdout set with both context modes (calls Ollama)
+	$(PYTHON) -m pmrag.evaluate generation --method dense --set holdout --final
+	$(PYTHON) -m pmrag.evaluate generation --method dense --set holdout --final --context incidents

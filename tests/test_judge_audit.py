@@ -31,6 +31,11 @@ def test_sheet_hides_judge_verdicts():
     assert "True" not in sheet and "False" not in sheet and "supported\": " not in sheet
 
 
+def test_parse_sheet_accepts_reasons_after_the_verdict():
+    text = "**J-01** a\n\nHuman: Yes(The heap dump showed it.)\n\n**J-02** b\n\nHuman: No (not stated)\n\n**J-03** c\n\nHuman: maybe\n"
+    assert judge_audit.parse_sheet(text) == {"J-01": True, "J-02": False, "J-03": None}
+
+
 def test_parse_sheet_reads_answers():
     text = "**J-01** a\n\nHuman: yes\n\n**J-02** b\n\nHuman: No.\n\n**J-03** c\n\nHuman: \n"
     assert judge_audit.parse_sheet(text) == {"J-01": True, "J-02": False, "J-03": None}
