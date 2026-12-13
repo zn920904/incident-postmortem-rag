@@ -1,0 +1,1195 @@
+{
+  "set": "golden",
+  "k": 4,
+  "threshold": {
+    "dense": {
+      "auc": 0.9444,
+      "best": {
+        "threshold": 0.4634,
+        "answerable_kept": 1.0,
+        "negatives_rejected": 0.8333,
+        "balanced_accuracy": 0.9167
+      },
+      "reject_all_negatives": {
+        "threshold": 0.5912,
+        "answerable_kept": 0.6667,
+        "negatives_rejected": 1.0,
+        "balanced_accuracy": 0.8333
+      },
+      "highest_negative": 0.5749,
+      "answerable_below_highest_negative": 8,
+      "answerable_n": 24,
+      "negative_n": 6
+    },
+    "rerank": {
+      "auc": 0.9583,
+      "best": {
+        "threshold": 1.3206,
+        "answerable_kept": 0.8333,
+        "negatives_rejected": 1.0,
+        "balanced_accuracy": 0.9167
+      },
+      "reject_all_negatives": {
+        "threshold": 1.3206,
+        "answerable_kept": 0.8333,
+        "negatives_rejected": 1.0,
+        "balanced_accuracy": 0.9167
+      },
+      "highest_negative": -0.1877,
+      "answerable_below_highest_negative": 4,
+      "answerable_n": 24,
+      "negative_n": 6
+    }
+  },
+  "truncation": {
+    "dense": {
+      "recall_at_k": {
+        "1": 0.0417,
+        "2": 0.125,
+        "4": 0.3542,
+        "6": 0.6042,
+        "8": 0.6979,
+        "10": 0.7292
+      },
+      "misses": [
+        {
+          "id": "G-01",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-02",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-03",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-04",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-05",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-06",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-07",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-08",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 6,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-09",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-10",
+          "use_case": "debug-error",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-11",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-12",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 17,
+          "kind": "deep"
+        },
+        {
+          "id": "G-14",
+          "use_case": "debug-error",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-15",
+          "use_case": "pattern",
+          "recall@4": 0.5,
+          "first_relevant_rank": 2,
+          "kind": "partial"
+        },
+        {
+          "id": "G-17",
+          "use_case": "pattern",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-18",
+          "use_case": "open-actions",
+          "recall@4": 0.0,
+          "first_relevant_rank": 7,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-22",
+          "use_case": "change-risk",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-23",
+          "use_case": "history",
+          "recall@4": 0.0,
+          "first_relevant_rank": 8,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-24",
+          "use_case": "history",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        }
+      ],
+      "miss_counts": {
+        "partial": 7,
+        "truncated": 7,
+        "deep": 1,
+        "not-retrieved": 4
+      }
+    },
+    "bm25": {
+      "recall_at_k": {
+        "1": 0.0521,
+        "2": 0.1354,
+        "4": 0.375,
+        "6": 0.5208,
+        "8": 0.6458,
+        "10": 0.7083
+      },
+      "misses": [
+        {
+          "id": "G-01",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 2,
+          "kind": "partial"
+        },
+        {
+          "id": "G-02",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-03",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-04",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-05",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-06",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-07",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-08",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-09",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 18,
+          "kind": "deep"
+        },
+        {
+          "id": "G-10",
+          "use_case": "debug-error",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-11",
+          "use_case": "debug-error",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-12",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 20,
+          "kind": "deep"
+        },
+        {
+          "id": "G-14",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 9,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-15",
+          "use_case": "pattern",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-17",
+          "use_case": "pattern",
+          "recall@4": 0.0,
+          "first_relevant_rank": 6,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-19",
+          "use_case": "open-actions",
+          "recall@4": 0.0,
+          "first_relevant_rank": 7,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-22",
+          "use_case": "change-risk",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-23",
+          "use_case": "history",
+          "recall@4": 0.5,
+          "first_relevant_rank": 1,
+          "kind": "partial"
+        },
+        {
+          "id": "G-24",
+          "use_case": "history",
+          "recall@4": 0.0,
+          "first_relevant_rank": 7,
+          "kind": "truncated"
+        }
+      ],
+      "miss_counts": {
+        "partial": 8,
+        "truncated": 6,
+        "deep": 2,
+        "not-retrieved": 3
+      }
+    },
+    "hybrid": {
+      "recall_at_k": {
+        "1": 0.0625,
+        "2": 0.1354,
+        "4": 0.3229,
+        "6": 0.6354,
+        "8": 0.6979,
+        "10": 0.7708
+      },
+      "misses": [
+        {
+          "id": "G-01",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-02",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-03",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-04",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-05",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-06",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-07",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-08",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 6,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-09",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 9,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-10",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-11",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-12",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 12,
+          "kind": "deep"
+        },
+        {
+          "id": "G-14",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-15",
+          "use_case": "pattern",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-17",
+          "use_case": "pattern",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-18",
+          "use_case": "open-actions",
+          "recall@4": 0.0,
+          "first_relevant_rank": 6,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-19",
+          "use_case": "open-actions",
+          "recall@4": 0.0,
+          "first_relevant_rank": 7,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-22",
+          "use_case": "change-risk",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-23",
+          "use_case": "history",
+          "recall@4": 0.25,
+          "first_relevant_rank": 2,
+          "kind": "partial"
+        }
+      ],
+      "miss_counts": {
+        "partial": 6,
+        "truncated": 9,
+        "deep": 1,
+        "not-retrieved": 3
+      }
+    },
+    "hybrid-weighted": {
+      "recall_at_k": {
+        "1": 0.0729,
+        "2": 0.1562,
+        "4": 0.3438,
+        "6": 0.6146,
+        "8": 0.7292,
+        "10": 0.7708
+      },
+      "misses": [
+        {
+          "id": "G-01",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-02",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-03",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-04",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-05",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-06",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-07",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-08",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-09",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 8,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-10",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-11",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-12",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 15,
+          "kind": "deep"
+        },
+        {
+          "id": "G-14",
+          "use_case": "debug-error",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-15",
+          "use_case": "pattern",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-17",
+          "use_case": "pattern",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-18",
+          "use_case": "open-actions",
+          "recall@4": 0.0,
+          "first_relevant_rank": 6,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-19",
+          "use_case": "open-actions",
+          "recall@4": 0.0,
+          "first_relevant_rank": 7,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-22",
+          "use_case": "change-risk",
+          "recall@4": 0.5,
+          "first_relevant_rank": 2,
+          "kind": "partial"
+        },
+        {
+          "id": "G-23",
+          "use_case": "history",
+          "recall@4": 0.25,
+          "first_relevant_rank": 1,
+          "kind": "partial"
+        },
+        {
+          "id": "G-24",
+          "use_case": "history",
+          "recall@4": 0.5,
+          "first_relevant_rank": 2,
+          "kind": "partial"
+        }
+      ],
+      "miss_counts": {
+        "partial": 9,
+        "truncated": 7,
+        "deep": 1,
+        "not-retrieved": 3
+      }
+    },
+    "rerank": {
+      "recall_at_k": {
+        "1": 0.1042,
+        "2": 0.1979,
+        "4": 0.4271,
+        "6": 0.6146,
+        "8": 0.6979,
+        "10": 0.7604
+      },
+      "misses": [
+        {
+          "id": "G-01",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-02",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-03",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-04",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-05",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-06",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-07",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-08",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-09",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 2,
+          "kind": "partial"
+        },
+        {
+          "id": "G-10",
+          "use_case": "debug-error",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-11",
+          "use_case": "debug-error",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-12",
+          "use_case": "debug-error",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-14",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 9,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-15",
+          "use_case": "pattern",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-17",
+          "use_case": "pattern",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-19",
+          "use_case": "open-actions",
+          "recall@4": 0.0,
+          "first_relevant_rank": 7,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-22",
+          "use_case": "change-risk",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-23",
+          "use_case": "history",
+          "recall@4": 0.25,
+          "first_relevant_rank": 2,
+          "kind": "partial"
+        },
+        {
+          "id": "G-24",
+          "use_case": "history",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        }
+      ],
+      "miss_counts": {
+        "partial": 11,
+        "truncated": 4,
+        "deep": 0,
+        "not-retrieved": 4
+      }
+    },
+    "hybrid-rerank": {
+      "recall_at_k": {
+        "1": 0.125,
+        "2": 0.2188,
+        "4": 0.4479,
+        "6": 0.6458,
+        "8": 0.75,
+        "10": 0.8125
+      },
+      "misses": [
+        {
+          "id": "G-01",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-02",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-03",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-04",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-05",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-06",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": null,
+          "kind": "not-retrieved"
+        },
+        {
+          "id": "G-07",
+          "use_case": "debug-symptom",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-08",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-09",
+          "use_case": "debug-symptom",
+          "recall@4": 0.5,
+          "first_relevant_rank": 2,
+          "kind": "partial"
+        },
+        {
+          "id": "G-10",
+          "use_case": "debug-error",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-11",
+          "use_case": "debug-error",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-12",
+          "use_case": "debug-error",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-14",
+          "use_case": "debug-error",
+          "recall@4": 0.0,
+          "first_relevant_rank": 7,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-15",
+          "use_case": "pattern",
+          "recall@4": 0.5,
+          "first_relevant_rank": 3,
+          "kind": "partial"
+        },
+        {
+          "id": "G-17",
+          "use_case": "pattern",
+          "recall@4": 0.5,
+          "first_relevant_rank": 4,
+          "kind": "partial"
+        },
+        {
+          "id": "G-19",
+          "use_case": "open-actions",
+          "recall@4": 0.0,
+          "first_relevant_rank": 7,
+          "kind": "truncated"
+        },
+        {
+          "id": "G-22",
+          "use_case": "change-risk",
+          "recall@4": 0.5,
+          "first_relevant_rank": 1,
+          "kind": "partial"
+        },
+        {
+          "id": "G-23",
+          "use_case": "history",
+          "recall@4": 0.25,
+          "first_relevant_rank": 2,
+          "kind": "partial"
+        },
+        {
+          "id": "G-24",
+          "use_case": "history",
+          "recall@4": 0.0,
+          "first_relevant_rank": 5,
+          "kind": "truncated"
+        }
+      ],
+      "miss_counts": {
+        "partial": 12,
+        "truncated": 4,
+        "deep": 0,
+        "not-retrieved": 3
+      }
+    }
+  },
+  "incident_hit": {
+    "dense": {
+      "hit@1": 0.875,
+      "hit@4": 0.9583
+    },
+    "bm25": {
+      "hit@1": 0.9583,
+      "hit@4": 1.0
+    },
+    "hybrid": {
+      "hit@1": 0.9167,
+      "hit@4": 0.9583
+    },
+    "hybrid-weighted": {
+      "hit@1": 0.9583,
+      "hit@4": 1.0
+    },
+    "rerank": {
+      "hit@1": 0.9583,
+      "hit@4": 0.9583
+    },
+    "hybrid-rerank": {
+      "hit@1": 1.0,
+      "hit@4": 1.0
+    }
+  },
+  "section_hit": {
+    "dense": {
+      "hit@4": 0.5
+    },
+    "bm25": {
+      "hit@4": 0.5417
+    },
+    "hybrid": {
+      "hit@4": 0.4583
+    },
+    "hybrid-weighted": {
+      "hit@4": 0.5417
+    },
+    "rerank": {
+      "hit@4": 0.6667
+    },
+    "hybrid-rerank": {
+      "hit@4": 0.7083
+    }
+  },
+  "label_audit_candidates": [
+    {
+      "question": "G-02",
+      "section": "PM-007#timeline",
+      "coverage": 0.645,
+      "least_covered_label": 0.484,
+      "labelled": [
+        "PM-007#root-cause",
+        "PM-007#resolution"
+      ],
+      "terms_total": 31
+    },
+    {
+      "question": "G-03",
+      "section": "PM-017#summary",
+      "coverage": 0.542,
+      "least_covered_label": 0.333,
+      "labelled": [
+        "PM-017#root-cause",
+        "PM-017#resolution"
+      ],
+      "terms_total": 24
+    },
+    {
+      "question": "G-03",
+      "section": "PM-017#action-items",
+      "coverage": 0.417,
+      "least_covered_label": 0.333,
+      "labelled": [
+        "PM-017#root-cause",
+        "PM-017#resolution"
+      ],
+      "terms_total": 24
+    },
+    {
+      "question": "G-03",
+      "section": "PM-017#timeline",
+      "coverage": 0.333,
+      "least_covered_label": 0.333,
+      "labelled": [
+        "PM-017#root-cause",
+        "PM-017#resolution"
+      ],
+      "terms_total": 24
+    },
+    {
+      "question": "G-05",
+      "section": "PM-021#summary",
+      "coverage": 0.6,
+      "least_covered_label": 0.52,
+      "labelled": [
+        "PM-021#root-cause",
+        "PM-021#resolution"
+      ],
+      "terms_total": 25
+    },
+    {
+      "question": "G-10",
+      "section": "PM-005#timeline",
+      "coverage": 0.5,
+      "least_covered_label": 0.4,
+      "labelled": [
+        "PM-005#root-cause",
+        "PM-005#resolution"
+      ],
+      "terms_total": 20
+    },
+    {
+      "question": "G-14",
+      "section": "PM-002#timeline",
+      "coverage": 0.412,
+      "least_covered_label": 0.412,
+      "labelled": [
+        "PM-002#root-cause",
+        "PM-002#resolution"
+      ],
+      "terms_total": 17
+    },
+    {
+      "question": "G-14",
+      "section": "PM-002#action-items",
+      "coverage": 0.412,
+      "least_covered_label": 0.412,
+      "labelled": [
+        "PM-002#root-cause",
+        "PM-002#resolution"
+      ],
+      "terms_total": 17
+    },
+    {
+      "question": "G-15",
+      "section": "PM-006#summary",
+      "coverage": 0.533,
+      "least_covered_label": 0.467,
+      "labelled": [
+        "PM-006#root-cause"
+      ],
+      "terms_total": 15
+    },
+    {
+      "question": "G-15",
+      "section": "PM-006#timeline",
+      "coverage": 0.467,
+      "least_covered_label": 0.467,
+      "labelled": [
+        "PM-006#root-cause"
+      ],
+      "terms_total": 15
+    },
+    {
+      "question": "G-16",
+      "section": "PM-027#summary",
+      "coverage": 0.786,
+      "least_covered_label": 0.571,
+      "labelled": [
+        "PM-027#root-cause"
+      ],
+      "terms_total": 14
+    },
+    {
+      "question": "G-16",
+      "section": "PM-015#timeline",
+      "coverage": 0.667,
+      "least_covered_label": 0.667,
+      "labelled": [
+        "PM-015#root-cause"
+      ],
+      "terms_total": 15
+    },
+    {
+      "question": "G-17",
+      "section": "PM-028#resolution",
+      "coverage": 0.455,
+      "least_covered_label": 0.455,
+      "labelled": [
+        "PM-028#root-cause"
+      ],
+      "terms_total": 11
+    },
+    {
+      "question": "G-22",
+      "section": "PM-013#timeline",
+      "coverage": 0.357,
+      "least_covered_label": 0.286,
+      "labelled": [
+        "PM-013#root-cause"
+      ],
+      "terms_total": 14
+    },
+    {
+      "question": "G-22",
+      "section": "PM-013#action-items",
+      "coverage": 0.357,
+      "least_covered_label": 0.286,
+      "labelled": [
+        "PM-013#root-cause"
+      ],
+      "terms_total": 14
+    },
+    {
+      "question": "G-22",
+      "section": "PM-013#lessons-learned",
+      "coverage": 0.357,
+      "least_covered_label": 0.286,
+      "labelled": [
+        "PM-013#root-cause"
+      ],
+      "terms_total": 14
+    },
+    {
+      "question": "G-22",
+      "section": "PM-013#summary",
+      "coverage": 0.286,
+      "least_covered_label": 0.286,
+      "labelled": [
+        "PM-013#root-cause"
+      ],
+      "terms_total": 14
+    },
+    {
+      "question": "G-22",
+      "section": "PM-013#resolution",
+      "coverage": 0.286,
+      "least_covered_label": 0.286,
+      "labelled": [
+        "PM-013#root-cause"
+      ],
+      "terms_total": 14
+    }
+  ]
+}
