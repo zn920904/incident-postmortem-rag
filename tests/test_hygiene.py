@@ -58,6 +58,14 @@ def test_key_assignment_with_value_is_flagged():
     assert "key-assignment" in rules("GROQ_" + "API_KEY=abc123")
 
 
+def test_literal_token_assignment_is_flagged():
+    assert "key-assignment" in rules("SLACK_" + "TOKEN = 'xoxb123456'")
+
+
+def test_code_assignment_to_token_name_is_allowed():
+    assert rules("_" + "TOKEN = re.compile(r'[a-z]+')") == []
+
+
 def test_empty_or_templated_key_assignment_is_allowed():
     assert rules("API_KEY=") == []
     assert rules("API_KEY=${API_KEY:?set it in .env}") == []

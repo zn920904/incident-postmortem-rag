@@ -45,7 +45,11 @@ SECRET_PATTERNS = {
     "google-key": re.compile(r"\bAIza[0-9A-Za-z_-]{30,}"),
     "openai-style-key": re.compile(r"\bsk-[A-Za-z0-9_-]{20,}"),
     "huggingface-token": re.compile(r"\bhf_[A-Za-z0-9]{20,}"),
-    "key-assignment": re.compile(r"^\s*(?:export\s+)?[A-Z_]*(?:API_KEY|TOKEN|SECRET|PASSWORD)\s*=\s*['\"]?[^\s'\"#$<]+"),
+    # NAME=value with a literal value; a function call such as re.compile(...) is code, not a secret
+    "key-assignment": re.compile(
+        r"^\s*(?:export\s+)?[A-Z_]*(?:API_KEY|TOKEN|SECRET|PASSWORD)\s*=\s*"
+        r"(?![A-Za-z_][\w.]*\()['\"]?[^\s'\"#$<]+"
+    ),
 }
 HOME_PATH = re.compile(r"(?<![\w.])/(?:Users|home)/[A-Za-z0-9._-]+")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
