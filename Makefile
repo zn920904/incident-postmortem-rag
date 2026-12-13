@@ -7,7 +7,7 @@ ifeq ($(UNAME_S),Linux)
 TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
 endif
 
-.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose
+.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents
 
 install:  ## Install torch, then pinned runtime and dev dependencies
 	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
@@ -48,3 +48,12 @@ compare:  ## Evaluate all retrieval methods on the golden set and write reports/
 
 diagnose:  ## Threshold, truncation, incident-level and label-audit diagnostics from committed results (no models)
 	$(PYTHON) -m pmrag.diagnose
+
+judge-audit-sheet:  ## Sample 40 judged claims from the committed generation results into a blind review sheet
+	$(PYTHON) -m pmrag.judge_audit sheet
+
+judge-audit-score:  ## Compare the filled judge audit sheet with the judge's verdicts
+	$(PYTHON) -m pmrag.judge_audit score
+
+eval-generation-incidents:  ## Generation evaluation giving the LLM the top 2 whole incidents (calls Ollama, slow)
+	$(PYTHON) -m pmrag.evaluate generation --method dense --context incidents

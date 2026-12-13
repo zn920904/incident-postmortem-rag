@@ -202,7 +202,9 @@ def write_result(result: dict, set_name: str) -> Path:
 
 
 def evaluate_generation(pipeline, judge, questions: Sequence[Question], progress: bool = True) -> dict:
-    """Answer every question, judge faithfulness, and score refusals and citations."""
+    """Answer every question, judge faithfulness and correctness, and score refusals and citations."""
+    from pmrag.judge import answer_correctness
+
     rows = []
     for i, q in enumerate(questions, start=1):
         start = time.perf_counter()
@@ -229,11 +231,16 @@ def evaluate_generation(pipeline, judge, questions: Sequence[Question], progress
             relevant = set(q.relevant_sections)
             row["context_recall"] = round(len(relevant & set(ans.context_ids)) / len(relevant), 4)
             row["cites_relevant_section"] = bool(relevant & set(ans.citations))
+            corr = answer_correctness(judge, q.question, q.expected_answer, ans.text, ans.refused)
+            row["correctness"] = round(corr.score, 4) if corr.score is not None else None
+            row["correctness_judge_errors"] = corr.judge_errors
+            row["expected_facts"] = [f.__dict__ for f in corr.facts]
         rows.append(row)
         if progress:
             took = time.perf_counter() - start
             faith_txt = "refused" if ans.refused else f"faithfulness {row['faithfulness']}"
-            print(f"  [{i}/{len(questions)}] {q.id} {faith_txt}  ({took:.0f}s)", flush=True)
+            corr_txt = f"  correctness {row['correctness']}" if q.answerable else ""
+            print(f"  [{i}/{len(questions)}] {q.id} {faith_txt}{corr_txt}  ({took:.0f}s)", flush=True)
     return {"summary": summarize_generation(rows), "questions": rows}
 
 
@@ -248,7 +255,12 @@ def summarize_generation(rows: Sequence[dict]) -> dict:
         return round(part / whole, 4) if whole else None
 
     gen_ms = [r["generation_ms"] for r in answered] or [0.0]
+    corr = [r["correctness"] for r in answerable if r.get("correctness") is not None]
     return {
+        "correctness_mean": rate(sum(corr), len(corr)),
+        "answers_fully_correct": sum(c == 1.0 for c in corr),
+        "correctness_scored": len(corr),
+        "correctness_judge_errors": sum(r.get("correctness_judge_errors", 0) for r in answerable),
         "questions": len(rows),
         "faithfulness_mean": rate(sum(r["faithfulness"] for r in scored), len(scored)),
         "answers_fully_faithful": sum(r["faithfulness"] == 1.0 for r in scored),
@@ -270,7 +282,10 @@ def summarize_generation(rows: Sequence[dict]) -> dict:
 
 def print_generation_summary(result: dict) -> None:
     s = result["summary"]
-    print(f"method {result['method']}  generator {result['gen_model']}  judge {result['judge_model']}")
+    print(f"method {result['method']}  context {result.get('context', 'sections')}  "
+          f"generator {result['gen_model']}  judge {result['judge_model']}")
+    print(f"  correctness mean {s['correctness_mean']}  fully correct {s['answers_fully_correct']}/{s['correctness_scored']}"
+          f"  judge errors {s['correctness_judge_errors']}")
     print(f"  faithfulness mean {s['faithfulness_mean']}  fully faithful {s['answers_fully_faithful']}/{s['answers_scored']}"
           f"  unsupported claims {s['claims_unsupported']}/{s['claims_total']}  judge errors {s['judge_errors']}")
     print(f"  answerable answered {s['answerable_answered_rate']}  false refusals {s['answerable_false_refusals']}"
@@ -293,12 +308,14 @@ def run_generation(args, settings: Settings) -> int:
     k = args.k or settings.top_k
     # Generation is never cached here: its latency is a reported metric. Judge calls are
     # cached, so an interrupted run resumes without repeating them.
-    pipeline = RAGPipeline(build_retriever(args.method, settings), generator_llm(settings, cache=False), docs, k=k)
+    pipeline = RAGPipeline(build_retriever(args.method, settings), generator_llm(settings, cache=False), docs, k=k,
+                           context_mode=args.context)
     judge = Judge(judge_llm(settings))
     print(f"answering {len(questions)} questions with {settings.gen_model}, judging with {settings.judge_model}")
     result = {
         "set": args.set_name,
         "method": args.method,
+        "context": args.context,
         "k": k,
         "gen_model": settings.gen_model,
         "judge_model": settings.judge_model,
@@ -311,7 +328,8 @@ def run_generation(args, settings: Settings) -> int:
     if args.limit:
         print("--limit given: smoke run, results not written")
         return 0
-    out = RESULTS_DIR / "generation" / f"{args.set_name}_{args.method}.json"
+    suffix = "" if args.context == "sections" else f"_{args.context}"
+    out = RESULTS_DIR / "generation" / f"{args.set_name}_{args.method}{suffix}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2) + "\n")
     print(f"written to {os.path.relpath(out, PROJECT_ROOT)}")
@@ -428,6 +446,8 @@ def main(argv: Sequence[str] | None = None, retriever_factory: Callable[[str, Se
     g.add_argument("--final", action="store_true", help="required to evaluate the holdout set")
     g.add_argument("--k", type=int, default=None)
     g.add_argument("--limit", type=int, default=0, help="only the first N questions; nothing is written")
+    g.add_argument("--context", choices=("sections", "incidents"), default="sections",
+                   help="give the LLM the top K sections, or every section of the top 2 incidents")
     sub.add_parser("judge-calibration", help="measure judge agreement with hand-labelled claims")
     c = sub.add_parser("compare", help="evaluate several retrieval methods and write reports/compare_<set>.md")
     c.add_argument("--methods", default=",".join(METHODS))

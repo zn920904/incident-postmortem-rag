@@ -149,13 +149,46 @@ def test_evaluate_generation_scores_refusals_and_citations(docs):
             return REFUSAL if "q2" in user else "Unbounded cache [PM-008#root-cause]."
 
     pipeline = RAGPipeline(FixedRetriever(["PM-008#root-cause", "PM-008#summary"]), TwoAnswerLLM(""), docs)
-    judge = Judge(RoutingLLM([json.dumps({"claims": ["cache unbounded"]})], [verdicts(True)]))
+    judge = Judge(RoutingLLM(
+        # faithfulness claims of the answer, then key facts of the expected answer
+        [json.dumps({"claims": ["cache unbounded"]}), json.dumps({"claims": ["fact one", "fact two"]})],
+        # faithfulness verdict, then correctness verdicts (one fact covered of two)
+        [verdicts(True), verdicts(True, False)],
+    ))
     result = evaluate.evaluate_generation(pipeline, judge, questions, progress=False)
     s = result["summary"]
     assert s["faithfulness_mean"] == 1.0
+    assert s["correctness_mean"] == 0.5 and s["answers_fully_correct"] == 0
     assert s["negative_correct_refusals"] == 1 and s["negative_total"] == 1
     assert s["answerable_false_refusals"] == 0
     assert s["answers_citing_relevant_section"] == 1
     assert s["invalid_citations"] == 0
     row = result["questions"][0]
     assert row["context_recall"] == 1.0 and row["claims"][0]["supported"] is True
+
+
+def test_answer_correctness_checks_expected_facts_against_the_answer():
+    from pmrag.judge import VERIFY_USER, answer_correctness
+
+    class Recorder(RoutingLLM):
+        def complete(self, system, user, json_mode=False):
+            if system == VERIFY_SYSTEM:
+                self.verify_user = user
+            return super().complete(system, user, json_mode)
+
+    llm = Recorder([json.dumps({"claims": ["cause was X", "fix was Y", "owner was Z"]})], [verdicts(True, True, False)])
+    corr = answer_correctness(Judge(llm), "q", "expected text", "generated text", refused=False)
+    assert corr.score == pytest.approx(2 / 3)
+    assert "[generated answer]\ngenerated text" in llm.verify_user  # the answer is the context
+
+
+def test_refusal_covers_no_expected_facts_without_verify_call():
+    from pmrag.judge import answer_correctness
+
+    llm = RoutingLLM([json.dumps({"claims": ["a", "b"]})], [])
+    corr = answer_correctness(Judge(llm), "q", "expected", "I could not find this.", refused=True)
+    assert corr.score == 0.0 and llm.calls == ["extract"]
+
+
+def test_extract_prompt_forbids_copying_question_details():
+    assert "Never copy times, dates, names or other details from the question" in EXTRACT_SYSTEM

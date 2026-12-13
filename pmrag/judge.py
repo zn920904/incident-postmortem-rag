@@ -36,6 +36,8 @@ Rules:
   "PM-015 was caused by X" and "PM-027 was caused by X".
 - Never write claims about citations, section IDs or where information comes from; ignore
   markers such as [PM-008#root-cause] completely.
+- Never copy times, dates, names or other details from the question into a claim unless the
+  answer itself states them.
 - Do not add anything that the answer does not say.
 - If the answer only says that the information could not be found, return no claims.
 
@@ -148,6 +150,39 @@ class Judge:
         if claims is None:
             return Faithfulness([ClaimVerdict(answer, False, "claim extraction failed", judge_error=True)])
         return Faithfulness(self.verify(claims, context))
+
+
+# ------------------------------------------------------------------ answer correctness
+
+@dataclass
+class Correctness:
+    """How many key facts of the expected answer the generated answer states."""
+
+    facts: list[ClaimVerdict] = field(default_factory=list)
+
+    @property
+    def score(self) -> float | None:
+        if not self.facts:
+            return None
+        return sum(f.supported for f in self.facts) / len(self.facts)
+
+    @property
+    def judge_errors(self) -> int:
+        return sum(f.judge_error for f in self.facts)
+
+
+def answer_correctness(judge: "Judge", question: str, expected: str, answer: str, refused: bool) -> Correctness:
+    """Split the expected answer into facts with the extract prompt, then check each fact
+    against the generated answer with the verify prompt (the answer plays the context).
+
+    Reusing the two judge prompts means the human audit of the verify step also bounds
+    the reliability of this metric. A refusal covers none of the facts."""
+    facts = judge.extract_claims(expected, question)
+    if facts is None:
+        return Correctness([ClaimVerdict(expected, False, "fact extraction failed", judge_error=True)])
+    if refused:
+        return Correctness([ClaimVerdict(f, False, "answer was a refusal") for f in facts])
+    return Correctness(judge.verify(facts, f"[generated answer]\n{answer}"))
 
 
 # ------------------------------------------------------------------ calibration

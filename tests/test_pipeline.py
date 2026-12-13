@@ -143,3 +143,20 @@ def test_real_ollama_answers_with_citation(docs, hashing_store):
     answer = RAGPipeline(DenseRetriever(hashing_store), llm, docs).answer(
         "Why did max_slot_wal_keep_size matter in the orders database disk incident?")
     assert "PM-002" in answer.text
+
+
+def test_incident_context_includes_whole_top_incidents_in_order(docs):
+    from pmrag.corpus import SECTION_ORDER
+
+    ranked = ["PM-008#timeline", "PM-021#root-cause", "PM-008#summary", "PM-003#impact"]
+    llm = ScriptedLLM("answer [PM-008#root-cause]")
+    pipe = RAGPipeline(FixedRetriever(ranked), llm, docs, context_mode="incidents", incidents=2)
+    answer = pipe.answer("q")
+    expected = [f"PM-008#{s}" for s in SECTION_ORDER] + [f"PM-021#{s}" for s in SECTION_ORDER]
+    assert answer.context_ids == expected
+    assert answer.invalid_citations == []
+
+
+def test_unknown_context_mode_is_rejected(docs):
+    with pytest.raises(ValueError):
+        RAGPipeline(FixedRetriever([]), ScriptedLLM(""), docs, context_mode="documents")

@@ -104,12 +104,39 @@ def is_refusal(text: str) -> bool:
     return len(normalized.split()) <= SHORT_ANSWER_WORDS and bool(NOT_FOUND.search(first_sentence))
 
 
+CONTEXT_MODES = ("sections", "incidents")
+
+
 class RAGPipeline:
-    def __init__(self, retriever: Retriever, llm: LLM, docs: list[PostMortem], k: int = 4) -> None:
+    """context_mode="sections": the top k sections of the ranking.
+    context_mode="incidents": every section of the top `incidents` incidents, in document
+    order. Retrieval and citations stay section-level in both modes; only what the LLM
+    reads changes. Post-mortems are short (about 400 words), so two whole incidents fit
+    comfortably in the context window."""
+
+    def __init__(self, retriever: Retriever, llm: LLM, docs: list[PostMortem], k: int = 4,
+                 context_mode: str = "sections", incidents: int = 2) -> None:
+        if context_mode not in CONTEXT_MODES:
+            raise ValueError(f"context_mode must be one of {CONTEXT_MODES}")
         self.retriever = retriever
         self.llm = llm
         self.k = k
+        self.context_mode = context_mode
+        self.incidents = incidents
+        self.docs = {d.id: d for d in docs}
         self.sections = {s.section_id: (d, s) for d in docs for s in d.sections.values()}
+
+    def select_sections(self, ranked: list[str]) -> list[str]:
+        if self.context_mode == "sections":
+            return ranked[: self.k]
+        doc_ids = []
+        for sid in ranked:
+            doc_id = sid.split("#")[0]
+            if doc_id not in doc_ids:
+                doc_ids.append(doc_id)
+            if len(doc_ids) == self.incidents:
+                break
+        return [s.section_id for d in doc_ids for s in self.docs[d].sections.values()]
 
     def context_for(self, section_ids: list[str]) -> list[ContextBlock]:
         blocks = []
@@ -123,7 +150,7 @@ class RAGPipeline:
         hits = self.retriever.search(question, n=CANDIDATES)
         ranked = rank_sections(hits)
         retrieval_ms = (time.perf_counter() - start) * 1000
-        context = self.context_for(ranked[: self.k])
+        context = self.context_for(self.select_sections(ranked))
         top_score = hits[0].score if hits else None
 
         if not context:

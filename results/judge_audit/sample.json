@@ -1,0 +1,242 @@
+[
+  {
+    "item": "J-01",
+    "question": "G-01",
+    "claim_index": 0,
+    "claim": "This issue has been seen before"
+  },
+  {
+    "item": "J-02",
+    "question": "G-01",
+    "claim_index": 2,
+    "claim": "The first pods were restarted with OOMKilled after 35 minutes"
+  },
+  {
+    "item": "J-03",
+    "question": "G-01",
+    "claim_index": 3,
+    "claim": "A heap dump showed 2.9 GB held by SuggestionCache entries"
+  },
+  {
+    "item": "J-04",
+    "question": "G-01",
+    "claim_index": 4,
+    "claim": "The container memory limit was set to 4 GiB"
+  },
+  {
+    "item": "J-05",
+    "question": "G-01",
+    "claim_index": 5,
+    "claim": "Implementing an eviction policy for the cache and using MaxRAMPercentage instead of a fixed -Xmx fixed the issue"
+  },
+  {
+    "item": "J-06",
+    "question": "G-02",
+    "claim_index": 3,
+    "claim": "To fix the issue, max.poll.records was reduced from 500 to 50, which stopped the rebalancing and allowed the lag to drain to zero"
+  },
+  {
+    "item": "J-07",
+    "question": "G-02",
+    "claim_index": 4,
+    "claim": "This change prevented the consumer from hitting the same limit, thus resolving the incident"
+  },
+  {
+    "item": "J-08",
+    "question": "G-03",
+    "claim_index": 0,
+    "claim": "This incident has happened before, specifically PM-016"
+  },
+  {
+    "item": "J-09",
+    "question": "G-03",
+    "claim_index": 5,
+    "claim": "The issue was resolved once the tokens were reissued"
+  },
+  {
+    "item": "J-10",
+    "question": "G-03",
+    "claim_index": 6,
+    "claim": "The problem was not related to the Redis instance or session keys"
+  },
+  {
+    "item": "J-11",
+    "question": "G-03",
+    "claim_index": 7,
+    "claim": "The Redis instance was configured to use maxmemory-policy allkeys-lru"
+  },
+  {
+    "item": "J-12",
+    "question": "G-03",
+    "claim_index": 8,
+    "claim": "The Redis instance evicted the least recently used keys, including valid sessions, when the memory limit was reached"
+  },
+  {
+    "item": "J-13",
+    "question": "G-04",
+    "claim_index": 0,
+    "claim": "The pattern of 5xx errors during deploys is likely caused by the traffic being routed to pods that were not ready after a Helm chart change"
+  },
+  {
+    "item": "J-14",
+    "question": "G-04",
+    "claim_index": 1,
+    "claim": "The Helm chart change caused the catalog-api requests to fail for about 2 minutes"
+  },
+  {
+    "item": "J-15",
+    "question": "G-04",
+    "claim_index": 4,
+    "claim": "The fact that the 5xx errors go away by themselves after the deploy is complete suggests that it is a temporary issue related to the deployment process"
+  },
+  {
+    "item": "J-16",
+    "question": "G-06",
+    "claim_index": 0,
+    "claim": "The issue was caused by a clock drift on a node"
+  },
+  {
+    "item": "J-17",
+    "question": "G-06",
+    "claim_index": 4,
+    "claim": "The issue was resolved by adjusting the clock on the affected node to ensure accurate token validation"
+  },
+  {
+    "item": "J-18",
+    "question": "G-06",
+    "claim_index": 5,
+    "claim": "The clock drift was likely due to a misconfigured or outdated clock synchronization mechanism"
+  },
+  {
+    "item": "J-19",
+    "question": "G-07",
+    "claim_index": 0,
+    "claim": "The nightly reindex job reported success on the previous night."
+  },
+  {
+    "item": "J-20",
+    "question": "G-07",
+    "claim_index": 1,
+    "claim": "The alias swap failed on the previous night because the new index was missing a required mapping."
+  },
+  {
+    "item": "J-21",
+    "question": "G-08",
+    "claim_index": 4,
+    "claim": "Moving the merchant's endpoint to a separate low-priority queue helped to reduce the load on the shared pool of delivery workers."
+  },
+  {
+    "item": "J-22",
+    "question": "G-09",
+    "claim_index": 0,
+    "claim": "The planned database failover completed in 20 seconds"
+  },
+  {
+    "item": "J-23",
+    "question": "G-09",
+    "claim_index": 4,
+    "claim": "On-call scaled down the checkout-api to reduce load"
+  },
+  {
+    "item": "J-24",
+    "question": "G-09",
+    "claim_index": 8,
+    "claim": "Database team plans to add a second PgBouncer host"
+  },
+  {
+    "item": "J-25",
+    "question": "G-10",
+    "claim_index": 0,
+    "claim": "The internal mTLS certificate between api-gateway and auth-service expired at 03:00 UTC because cert-manager attempts renewal 15 days before expiry"
+  },
+  {
+    "item": "J-26",
+    "question": "G-10",
+    "claim_index": 1,
+    "claim": "The internal CA issuer had been reconfigured with a stricter rate limit of 10 certificates per hour shared by all namespaces"
+  },
+  {
+    "item": "J-27",
+    "question": "G-12",
+    "claim_index": 5,
+    "claim": "The root cause was the automation that failed silently"
+  },
+  {
+    "item": "J-28",
+    "question": "G-13",
+    "claim_index": 1,
+    "claim": "The fix was to raise nf_conntrack_max on all nodes"
+  },
+  {
+    "item": "J-29",
+    "question": "G-13",
+    "claim_index": 2,
+    "claim": "The ndots setting was adjusted to 2 for services with heavy external traffic"
+  },
+  {
+    "item": "J-30",
+    "question": "G-14",
+    "claim_index": 5,
+    "claim": "The issue was further mitigated by adding disk growth-rate alerting to predict when the disk would be full"
+  },
+  {
+    "item": "J-31",
+    "question": "G-19",
+    "claim_index": 0,
+    "claim": "The contract test against the processor sandbox for retry behaviour has not been done yet"
+  },
+  {
+    "item": "J-32",
+    "question": "G-20",
+    "claim_index": 2,
+    "claim": "This approach allows for faster validation and reduces the risk of a full outage"
+  },
+  {
+    "item": "J-33",
+    "question": "G-21",
+    "claim_index": 0,
+    "claim": "A TTL change has caused problems before"
+  },
+  {
+    "item": "J-34",
+    "question": "G-22",
+    "claim_index": 0,
+    "claim": "Before lowering an HTTP client timeout to cut tail latency, we should know about PM-011"
+  },
+  {
+    "item": "J-35",
+    "question": "G-22",
+    "claim_index": 3,
+    "claim": "This incident highlights the importance of monitoring API traffic and rate limits"
+  },
+  {
+    "item": "J-36",
+    "question": "G-22",
+    "claim_index": 4,
+    "claim": "We should also consider PM-027"
+  },
+  {
+    "item": "J-37",
+    "question": "G-22",
+    "claim_index": 7,
+    "claim": "These incidents demonstrate the need to carefully evaluate the impact of changes to HTTP client timeouts"
+  },
+  {
+    "item": "J-38",
+    "question": "G-23",
+    "claim_index": 6,
+    "claim": "The incident PM-014 caused checkout failures for 26 minutes"
+  },
+  {
+    "item": "J-39",
+    "question": "G-23",
+    "claim_index": 10,
+    "claim": "The incident PM-025 caused replication lag"
+  },
+  {
+    "item": "J-40",
+    "question": "G-23",
+    "claim_index": 11,
+    "claim": "The incident PM-025 led to stale order lists and revenue numbers"
+  }
+]
