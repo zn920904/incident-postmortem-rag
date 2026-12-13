@@ -1,0 +1,21 @@
+Label audit verdicts, reviewer A (assistant), written before seeing reviewer B.
+Rule: the section on its own states every key fact of the expected answer.
+For answers that span several incidents, the rule is applied to the facts the answer states about that section's incident.
+G-02 PM-007#timeline: no (lacks 5-minute batch, cached enrichment, cooperative sticky assignment)
+G-03 PM-017#summary: no (cause only, no fix)
+G-03 PM-017#action-items: no (fix only, no cause)
+G-03 PM-017#timeline: no (no eviction policy, no fix)
+G-05 PM-021#summary: no (cause only, no fix)
+G-10 PM-005#timeline: no (no staging job / rate limit cause)
+G-14 PM-002#timeline: no (no max_slot_wal_keep_size)
+G-14 PM-002#action-items: no (no orphaned slot cause)
+G-15 PM-006#summary: yes (5 s timeout, retries without idempotency key, duplicate charges)
+G-15 PM-006#timeline: no (no idempotency key)
+G-16 PM-027#summary: yes (slow high-volume endpoint occupied the shared pool of workers)
+G-16 PM-015#timeline: no (does not state the pool was shared across providers)
+G-17 PM-028#resolution: no (does not state drift beyond leeway or rejected tokens)
+G-22 PM-013#timeline: no (no timeout)
+G-22 PM-013#action-items: no (implies, does not state, the timeout-retry cause)
+G-22 PM-013#lessons-learned: yes (states the timeout-then-retry pattern of PM-006)
+G-22 PM-013#summary: yes (slow response treated as failure and retried, duplicate emails)
+G-22 PM-013#resolution: no (implies, does not state, the cause)
