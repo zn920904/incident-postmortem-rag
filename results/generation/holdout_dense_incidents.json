@@ -1,0 +1,1044 @@
+{
+  "set": "holdout",
+  "method": "dense",
+  "context": "incidents",
+  "k": 4,
+  "gen_model": "llama3.2",
+  "judge_model": "qwen2.5:7b",
+  "prompt_version": "fe8f4ff35030",
+  "judge_prompt_version": "fb4bd3e17dec",
+  "verify_prompt_version": "5c738f28f7b0",
+  "summary": {
+    "correctness_mean": 0.5486,
+    "answers_fully_correct": 2,
+    "correctness_scored": 10,
+    "correctness_judge_errors": 0,
+    "questions": 12,
+    "faithfulness_mean": 0.9833,
+    "answers_fully_faithful": 9,
+    "answers_scored": 10,
+    "claims_total": 44,
+    "claims_unsupported": 1,
+    "judge_errors": 0,
+    "answerable_answered_rate": 1.0,
+    "answerable_false_refusals": 0,
+    "negative_correct_refusals": 2,
+    "negative_total": 2,
+    "answers_citing_relevant_section": 8,
+    "answers_without_citation": 1,
+    "invalid_citations": 0,
+    "generation_ms_p50": 35435.5,
+    "generation_ms_p95": 50447.8
+  },
+  "questions": [
+    {
+      "id": "H-01",
+      "use_case": "debug-symptom",
+      "answerable": true,
+      "answer": "The cause was that the inventory-sync consumed `order.placed` events and decremented stock, but the handler was not idempotent. It performed a read-modify-write of the stock row and did not record which order IDs had already been applied. When two workers processed the redelivered copy and the original at the same time, both decrements were committed. [PM-001#root-cause]\n\nThe fix was to add a `processed_events` table keyed by event ID, written in the same transaction as the decrement, so a redelivered event is skipped. [PM-001#resolution]",
+      "refused": false,
+      "context_sections": [
+        "PM-030#summary",
+        "PM-030#impact",
+        "PM-030#timeline",
+        "PM-030#root-cause",
+        "PM-030#resolution",
+        "PM-030#action-items",
+        "PM-030#lessons-learned",
+        "PM-001#summary",
+        "PM-001#impact",
+        "PM-001#timeline",
+        "PM-001#root-cause",
+        "PM-001#resolution",
+        "PM-001#action-items",
+        "PM-001#lessons-learned"
+      ],
+      "citations": [
+        "PM-001#root-cause",
+        "PM-001#resolution"
+      ],
+      "invalid_citations": [],
+      "top_score": 0.4567,
+      "retrieval_ms": 924.8,
+      "generation_ms": 38595.3,
+      "faithfulness": 1.0,
+      "judge_errors": 0,
+      "claims": [
+        {
+          "claim": "The cause was that the inventory-sync consumed order.placed events and decremented stock, but the handler was not idempotent",
+          "supported": true,
+          "reason": "The context states that the handler was not idempotent and did not record which order IDs had already been applied.",
+          "judge_error": false
+        },
+        {
+          "claim": "It performed a read-modify-write of the stock row and did not record which order IDs had already been applied",
+          "supported": true,
+          "reason": "The context states that the handler was not idempotent and did not record which order IDs had already been applied.",
+          "judge_error": false
+        },
+        {
+          "claim": "When two workers processed the redelivered copy and the original at the same time, both decrements were committed",
+          "supported": true,
+          "reason": "The context states that when two workers processed the redelivered copy and the original at the same time, both decrements were committed.",
+          "judge_error": false
+        },
+        {
+          "claim": "The fix was to add a processed_events table keyed by event ID",
+          "supported": true,
+          "reason": "The context states that the permanent fix added a processed-events table keyed by event ID.",
+          "judge_error": false
+        },
+        {
+          "claim": "The processed_events table was written in the same transaction as the decrement",
+          "supported": true,
+          "reason": "The context states that the processed_events table was written in the same transaction as the decrement.",
+          "judge_error": false
+        },
+        {
+          "claim": "A redelivered event was skipped with the fix",
+          "supported": true,
+          "reason": "The context states that a redelivered event is skipped with the fix.",
+          "judge_error": false
+        }
+      ],
+      "context_recall": 1.0,
+      "cites_relevant_section": true,
+      "correctness": 0.5,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-001. inventory-sync was not idempotent",
+          "supported": true,
+          "reason": "The handler was not idempotent.",
+          "judge_error": false
+        },
+        {
+          "claim": "the broker redelivered order events whose acknowledgement came after the 30-second visibility timeout",
+          "supported": false,
+          "reason": "The context does not mention the broker or visibility timeout.",
+          "judge_error": false
+        },
+        {
+          "claim": "two workers committed decrements for the same order",
+          "supported": true,
+          "reason": "Both decrements were committed when two workers processed the redelivered copy and the original at the same time.",
+          "judge_error": false
+        },
+        {
+          "claim": "Concurrency was set to 1",
+          "supported": false,
+          "reason": "The context does not mention concurrency settings.",
+          "judge_error": false
+        },
+        {
+          "claim": "a reconciliation job restored stock",
+          "supported": false,
+          "reason": "The context does not mention a reconciliation job.",
+          "judge_error": false
+        },
+        {
+          "claim": "the permanent fix records processed event IDs in the same transaction as the decrement",
+          "supported": true,
+          "reason": "A `processed_events` table keyed by event ID was added to record which order IDs had already been applied.",
+          "judge_error": false
+        }
+      ]
+    },
+    {
+      "id": "H-02",
+      "use_case": "debug-symptom",
+      "answerable": true,
+      "answer": "The cause was that the application change kept the Kubernetes readiness probe consistent with the new path, so the rollout looked healthy from inside the cluster. [PM-023#root-cause] The rollout tooling only watched Kubernetes readiness, not load balancer backend health, so it completed the rollout instead of halting. [PM-023#root-cause] The application and the load balancer health check were owned by different teams and defined in different repositories. [PM-023#root-cause]",
+      "refused": false,
+      "context_sections": [
+        "PM-023#summary",
+        "PM-023#impact",
+        "PM-023#timeline",
+        "PM-023#root-cause",
+        "PM-023#resolution",
+        "PM-023#action-items",
+        "PM-023#lessons-learned",
+        "PM-019#summary",
+        "PM-019#impact",
+        "PM-019#timeline",
+        "PM-019#root-cause",
+        "PM-019#resolution",
+        "PM-019#action-items",
+        "PM-019#lessons-learned"
+      ],
+      "citations": [
+        "PM-023#root-cause"
+      ],
+      "invalid_citations": [],
+      "top_score": 0.5867,
+      "retrieval_ms": 398.5,
+      "generation_ms": 35435.5,
+      "faithfulness": 1.0,
+      "judge_errors": 0,
+      "claims": [
+        {
+          "claim": "The application change kept the Kubernetes readiness probe consistent with the new path.",
+          "supported": true,
+          "reason": "The application change kept the Kubernetes readiness probe consistent with the new path, so the rollout looked healthy from inside the cluster.",
+          "judge_error": false
+        },
+        {
+          "claim": "The rollout tooling only watched Kubernetes readiness, not load balancer backend health.",
+          "supported": true,
+          "reason": "The rollout tooling only watched Kubernetes readiness, not load balancer backend health.",
+          "judge_error": false
+        },
+        {
+          "claim": "The rollout tooling completed the rollout instead of halting.",
+          "supported": true,
+          "reason": "The rollout tooling completed the rollout instead of halting.",
+          "judge_error": false
+        },
+        {
+          "claim": "The application and the load balancer health check were owned by different teams.",
+          "supported": true,
+          "reason": "The application and the load balancer health check were owned by different teams and defined in different repositories.",
+          "judge_error": false
+        },
+        {
+          "claim": "The application and the load balancer health check were defined in different repositories.",
+          "supported": true,
+          "reason": "The application and the load balancer health check were owned by different teams and defined in different repositories.",
+          "judge_error": false
+        }
+      ],
+      "context_recall": 1.0,
+      "cites_relevant_section": true,
+      "correctness": 0.2857,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-023 was the cause before",
+          "supported": false,
+          "reason": "The context states that the application change was the cause, not PM-023.",
+          "judge_error": false
+        },
+        {
+          "claim": "storefront-web renamed its health endpoint to /health/ready",
+          "supported": false,
+          "reason": "The context does not mention any change in the health endpoint name.",
+          "judge_error": false
+        },
+        {
+          "claim": "the load balancer health check used /healthz",
+          "supported": false,
+          "reason": "The context mentions /healthz, not /health/ready.",
+          "judge_error": false
+        },
+        {
+          "claim": "the load balancer health check returned 404",
+          "supported": false,
+          "reason": "The context does not provide information about the response of the load balancer health check.",
+          "judge_error": false
+        },
+        {
+          "claim": "the load balancer removed every backend",
+          "supported": false,
+          "reason": "The context does not mention the load balancer removing backends.",
+          "judge_error": false
+        },
+        {
+          "claim": "the rollout only watched Kubernetes readiness",
+          "supported": true,
+          "reason": "The context states that the rollout tooling only watched Kubernetes readiness.",
+          "judge_error": false
+        },
+        {
+          "claim": "it did not stop",
+          "supported": true,
+          "reason": "The context states that the rollout did not halt.",
+          "judge_error": false
+        }
+      ]
+    },
+    {
+      "id": "H-03",
+      "use_case": "debug-symptom",
+      "answerable": true,
+      "answer": "The issue occurred because a lifecycle rule meant for temporary upload chunks was applied to the whole export bucket and expired every object after one day instead of the promised 30 days. [PM-012#root-cause] \n\nThe rule was disabled, then recreated with the correct prefix, and versioning with a 7-day noncurrent retention was enabled. [PM-012#resolution] \n\nThis change ensured that the lifecycle rule would not expire exports prematurely, and merchants would receive their files without interruption.",
+      "refused": false,
+      "context_sections": [
+        "PM-012#summary",
+        "PM-012#impact",
+        "PM-012#timeline",
+        "PM-012#root-cause",
+        "PM-012#resolution",
+        "PM-012#action-items",
+        "PM-012#lessons-learned",
+        "PM-018#summary",
+        "PM-018#impact",
+        "PM-018#timeline",
+        "PM-018#root-cause",
+        "PM-018#resolution",
+        "PM-018#action-items",
+        "PM-018#lessons-learned"
+      ],
+      "citations": [
+        "PM-012#root-cause",
+        "PM-012#resolution"
+      ],
+      "invalid_citations": [],
+      "top_score": 0.5774,
+      "retrieval_ms": 219.3,
+      "generation_ms": 33188.0,
+      "faithfulness": 1.0,
+      "judge_errors": 0,
+      "claims": [
+        {
+          "claim": "The issue occurred because a lifecycle rule meant for temporary upload chunks was applied to the whole export bucket and expired every object after one day instead of the promised 30 days.",
+          "supported": true,
+          "reason": "The context states that a lifecycle rule meant for temporary upload chunks was applied to the whole export bucket and expired every object after one day instead of the promised 30 days.",
+          "judge_error": false
+        },
+        {
+          "claim": "The rule was disabled, then recreated with the correct prefix, and versioning with a 7-day noncurrent retention was enabled.",
+          "supported": true,
+          "reason": "The context states that the rule was disabled, then recreated with the correct prefix, and versioning with a 7-day noncurrent retention was enabled.",
+          "judge_error": false
+        },
+        {
+          "claim": "This change ensured that the lifecycle rule would not expire exports prematurely, and merchants would receive their files without interruption.",
+          "supported": true,
+          "reason": "The context states that the resolution involved disabling the rule, recreating it with the correct prefix, and enabling versioning with a 7-day noncurrent retention, which would ensure that the lifecycle rule would not expire exports prematurely, and merchants would receive their files without interruption.",
+          "judge_error": false
+        }
+      ],
+      "context_recall": 1.0,
+      "cites_relevant_section": true,
+      "correctness": 0.5,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-012 occurred last time",
+          "supported": false,
+          "reason": "The context does not state that PM-012 occurred last time.",
+          "judge_error": false
+        },
+        {
+          "claim": "A lifecycle rule meant for temporary uploads was recreated in Terraform with an empty prefix",
+          "supported": false,
+          "reason": "The context does not mention Terraform or an empty prefix.",
+          "judge_error": false
+        },
+        {
+          "claim": "The rule expired every object in the export bucket after 1 day",
+          "supported": true,
+          "reason": "The context states that the rule expired every object after one day.",
+          "judge_error": false
+        },
+        {
+          "claim": "Versioning was off",
+          "supported": false,
+          "reason": "The context states that versioning was enabled, not off.",
+          "judge_error": false
+        },
+        {
+          "claim": "The rule was disabled",
+          "supported": true,
+          "reason": "The context states that the rule was disabled.",
+          "judge_error": false
+        },
+        {
+          "claim": "The rule was recreated with the correct prefix",
+          "supported": true,
+          "reason": "The context states that the rule was recreated with the correct prefix.",
+          "judge_error": false
+        },
+        {
+          "claim": "Versioning was enabled",
+          "supported": true,
+          "reason": "The context states that versioning was enabled.",
+          "judge_error": false
+        },
+        {
+          "claim": "Deleted exports were regenerated",
+          "supported": false,
+          "reason": "The context does not mention that deleted exports were regenerated.",
+          "judge_error": false
+        }
+      ]
+    },
+    {
+      "id": "H-04",
+      "use_case": "debug-error",
+      "answerable": true,
+      "answer": "The API integrations started getting HTTP 429 responses right after a config push because the config change was applied to all gateways at once, with no canary, and the change removed the per-merchant overrides for large accounts, causing the rate limit to be applied globally. [PM-011#root-cause] The config change was made by editing a YAML file in which `rate_limit_rps` sat next to the `overrides` map, and the reviewer did not notice that 140 override lines were deleted. [PM-011#root-cause] The config-service applies pushes to all gateways at once, with no canary, which made it difficult to detect the issue before it affected all integrations. [PM-011#root-cause]",
+      "refused": false,
+      "context_sections": [
+        "PM-011#summary",
+        "PM-011#impact",
+        "PM-011#timeline",
+        "PM-011#root-cause",
+        "PM-011#resolution",
+        "PM-011#action-items",
+        "PM-011#lessons-learned",
+        "PM-029#summary",
+        "PM-029#impact",
+        "PM-029#timeline",
+        "PM-029#root-cause",
+        "PM-029#resolution",
+        "PM-029#action-items",
+        "PM-029#lessons-learned"
+      ],
+      "citations": [
+        "PM-011#root-cause"
+      ],
+      "invalid_citations": [],
+      "top_score": 0.55,
+      "retrieval_ms": 237.8,
+      "generation_ms": 43606.7,
+      "faithfulness": 0.8333,
+      "judge_errors": 0,
+      "claims": [
+        {
+          "claim": "The config change was applied to all gateways at once, with no canary.",
+          "supported": true,
+          "reason": "The config-service applies pushes to all gateways at once, with no canary.",
+          "judge_error": false
+        },
+        {
+          "claim": "The change removed the per-merchant overrides for large accounts, causing the rate limit to be applied globally.",
+          "supported": true,
+          "reason": "The change also removed the per-merchant overrides for large accounts.",
+          "judge_error": false
+        },
+        {
+          "claim": "The config change was made by editing a YAML file in which `rate_limit_rps` sat next to the `overrides` map.",
+          "supported": true,
+          "reason": "The author regenerated the file from a template that did not contain overrides, so the push replaced the whole document.",
+          "judge_error": false
+        },
+        {
+          "claim": "The reviewer did not notice that 140 override lines were deleted.",
+          "supported": true,
+          "reason": "The reviewer focused on the changed number and did not notice that 140 override lines were deleted, because the diff tool collapsed large deletions.",
+          "judge_error": false
+        },
+        {
+          "claim": "The config-service applies pushes to all gateways at once, with no canary.",
+          "supported": true,
+          "reason": "The config-service applies pushes to all gateways at once, with no canary.",
+          "judge_error": false
+        },
+        {
+          "claim": "It was difficult to detect the issue before it affected all integrations.",
+          "supported": false,
+          "reason": "The issue was detected by the 429 spike starting exactly at the config reload.",
+          "judge_error": false
+        }
+      ],
+      "context_recall": 1.0,
+      "cites_relevant_section": true,
+      "correctness": 0.6,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-011 caused many API integrations to start getting HTTP 429 after a config push",
+          "supported": true,
+          "reason": "The API integrations started getting HTTP 429 responses right after a config push",
+          "judge_error": false
+        },
+        {
+          "claim": "The rate limit config file was regenerated from a template that had no overrides",
+          "supported": false,
+          "reason": "The context does not mention the rate limit config file being regenerated from a template",
+          "judge_error": false
+        },
+        {
+          "claim": "The push replaced the whole document and deleted 140 per-merchant override lines",
+          "supported": true,
+          "reason": "the change removed the per-merchant overrides for large accounts",
+          "judge_error": false
+        },
+        {
+          "claim": "The reviewer missed the deletion because the diff collapsed it",
+          "supported": false,
+          "reason": "The context does not mention the diff collapsing the deletion",
+          "judge_error": false
+        },
+        {
+          "claim": "Config-service applied the change to all gateways at once",
+          "supported": true,
+          "reason": "The config-service applies pushes to all gateways at once",
+          "judge_error": false
+        }
+      ]
+    },
+    {
+      "id": "H-05",
+      "use_case": "debug-symptom",
+      "answerable": true,
+      "answer": "We deployed a bot challenge at the CDN for login, added rate limits per username and per device fingerprint, and auth-service rejects unknown usernames using a cheap check before running password verification, with constant-time responses to avoid leaking account existence [PM-029#resolution].",
+      "refused": false,
+      "context_sections": [
+        "PM-029#summary",
+        "PM-029#impact",
+        "PM-029#timeline",
+        "PM-029#root-cause",
+        "PM-029#resolution",
+        "PM-029#action-items",
+        "PM-029#lessons-learned",
+        "PM-028#summary",
+        "PM-028#impact",
+        "PM-028#timeline",
+        "PM-028#root-cause",
+        "PM-028#resolution",
+        "PM-028#action-items",
+        "PM-028#lessons-learned"
+      ],
+      "citations": [
+        "PM-029#resolution"
+      ],
+      "invalid_citations": [],
+      "top_score": 0.656,
+      "retrieval_ms": 304.7,
+      "generation_ms": 34044.0,
+      "faithfulness": 1.0,
+      "judge_errors": 0,
+      "claims": [
+        {
+          "claim": "We deployed a bot challenge at the CDN for login",
+          "supported": true,
+          "reason": "Bot challenge enabled on the login page at the CDN; request rate drops to 900 per second.",
+          "judge_error": false
+        },
+        {
+          "claim": "We added rate limits per username and per device fingerprint",
+          "supported": true,
+          "reason": "Rate limit per username and device fingerprint deployed at api-gateway.",
+          "judge_error": false
+        },
+        {
+          "claim": "Auth-service rejects unknown usernames using a cheap check before running password verification",
+          "supported": true,
+          "reason": "auth-service rejects unknown usernames using a cheap check before running password verification, with constant-time responses to avoid leaking account existence.",
+          "judge_error": false
+        },
+        {
+          "claim": "Auth-service provides constant-time responses to avoid leaking account existence",
+          "supported": true,
+          "reason": "auth-service rejects unknown usernames using a cheap check before running password verification, with constant-time responses to avoid leaking account existence.",
+          "judge_error": false
+        }
+      ],
+      "context_recall": 1.0,
+      "cites_relevant_section": true,
+      "correctness": 0.5,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-029 was a credential stuffing attack",
+          "supported": false,
+          "reason": "not mentioned",
+          "judge_error": false
+        },
+        {
+          "claim": "Per-IP rate limits were ineffective",
+          "supported": false,
+          "reason": "not mentioned",
+          "judge_error": false
+        },
+        {
+          "claim": "Bcrypt made each attempt expensive",
+          "supported": false,
+          "reason": "not mentioned",
+          "judge_error": false
+        },
+        {
+          "claim": "A bot challenge was enabled at the CDN",
+          "supported": true,
+          "reason": "bot challenge at the CDN",
+          "judge_error": false
+        },
+        {
+          "claim": "Rate limits per username and device fingerprint were added",
+          "supported": true,
+          "reason": "rate limits per username and per device fingerprint",
+          "judge_error": false
+        },
+        {
+          "claim": "Unknown usernames are rejected with a cheap check before password verification",
+          "supported": true,
+          "reason": "auth-service rejects unknown usernames using a cheap check before running password verification",
+          "judge_error": false
+        }
+      ]
+    },
+    {
+      "id": "H-06",
+      "use_case": "debug-symptom",
+      "answerable": true,
+      "answer": "The scheduler stored cron expressions in local time per billing region and evaluated them with wall-clock time. [PM-010#root-cause] \nThis caused the scheduler to run the monthly invoicing job twice when daylight saving time ended, resulting in duplicate invoices for merchants on the Eastern billing calendar. [PM-010#impact] \nTo fix this, all scheduler jobs were moved to UTC schedules, and a unique constraint was added to the billing service on merchant ID and billing period. [PM-010#resolution]",
+      "refused": false,
+      "context_sections": [
+        "PM-010#summary",
+        "PM-010#impact",
+        "PM-010#timeline",
+        "PM-010#root-cause",
+        "PM-010#resolution",
+        "PM-010#action-items",
+        "PM-010#lessons-learned",
+        "PM-004#summary",
+        "PM-004#impact",
+        "PM-004#timeline",
+        "PM-004#root-cause",
+        "PM-004#resolution",
+        "PM-004#action-items",
+        "PM-004#lessons-learned"
+      ],
+      "citations": [
+        "PM-010#root-cause",
+        "PM-010#impact",
+        "PM-010#resolution"
+      ],
+      "invalid_citations": [],
+      "top_score": 0.696,
+      "retrieval_ms": 268.3,
+      "generation_ms": 39138.6,
+      "faithfulness": 1.0,
+      "judge_errors": 0,
+      "claims": [
+        {
+          "claim": "The scheduler stored cron expressions in local time per billing region and evaluated them with wall-clock time.",
+          "supported": true,
+          "reason": "The root cause states that the scheduler stored cron expressions in local time per billing region and evaluated them with wall-clock time.",
+          "judge_error": false
+        },
+        {
+          "claim": "This caused the scheduler to run the monthly invoicing job twice when daylight saving time ended, resulting in duplicate invoices for merchants on the Eastern billing calendar.",
+          "supported": true,
+          "reason": "The root cause and timeline describe the scheduler running the job twice due to the daylight saving time change.",
+          "judge_error": false
+        },
+        {
+          "claim": "All scheduler jobs were moved to UTC schedules.",
+          "supported": true,
+          "reason": "The resolution states that all scheduler jobs now run on UTC schedules.",
+          "judge_error": false
+        },
+        {
+          "claim": "A unique constraint was added to the billing service on merchant ID and billing period.",
+          "supported": true,
+          "reason": "The resolution mentions adding a unique constraint on (merchant_id, billing_period) for invoices.",
+          "judge_error": false
+        }
+      ],
+      "context_recall": 1.0,
+      "cites_relevant_section": true,
+      "correctness": 0.6,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "The invoicing job was scheduled at 01:30 local time",
+          "supported": false,
+          "reason": "The context does not mention the specific time of the invoicing job.",
+          "judge_error": false
+        },
+        {
+          "claim": "The invoicing job occurred twice when daylight saving time ended",
+          "supported": true,
+          "reason": "The context states that the monthly invoicing job ran twice when daylight saving time ended.",
+          "judge_error": false
+        },
+        {
+          "claim": "Billing-service had no uniqueness constraint on merchant and billing period",
+          "supported": false,
+          "reason": "The context mentions that a unique constraint was added to the billing service on merchant ID and billing period.",
+          "judge_error": false
+        },
+        {
+          "claim": "All scheduler jobs moved to UTC",
+          "supported": true,
+          "reason": "The context states that all scheduler jobs were moved to UTC.",
+          "judge_error": false
+        },
+        {
+          "claim": "A unique constraint on (merchant_id, billing_period) was added",
+          "supported": true,
+          "reason": "The context states that a unique constraint was added to the billing service on merchant ID and billing period.",
+          "judge_error": false
+        }
+      ]
+    },
+    {
+      "id": "H-07",
+      "use_case": "pattern",
+      "answerable": true,
+      "answer": "PM-022 and PM-005 were caused by an expired TLS certificate. [PM-022#root-cause] [PM-005#root-cause]",
+      "refused": false,
+      "context_sections": [
+        "PM-022#summary",
+        "PM-022#impact",
+        "PM-022#timeline",
+        "PM-022#root-cause",
+        "PM-022#resolution",
+        "PM-022#action-items",
+        "PM-022#lessons-learned",
+        "PM-005#summary",
+        "PM-005#impact",
+        "PM-005#timeline",
+        "PM-005#root-cause",
+        "PM-005#resolution",
+        "PM-005#action-items",
+        "PM-005#lessons-learned"
+      ],
+      "citations": [
+        "PM-022#root-cause",
+        "PM-005#root-cause"
+      ],
+      "invalid_citations": [],
+      "top_score": 0.6899,
+      "retrieval_ms": 236.3,
+      "generation_ms": 30193.7,
+      "faithfulness": 1.0,
+      "judge_errors": 0,
+      "claims": [
+        {
+          "claim": "PM-022 was caused by an expired TLS certificate",
+          "supported": true,
+          "reason": "The context states 'PM-022: Expired public TLS certificate on the webhooks domain'.",
+          "judge_error": false
+        },
+        {
+          "claim": "PM-005 was caused by an expired TLS certificate",
+          "supported": true,
+          "reason": "The context states 'PM-005: Expired internal mTLS certificate between api-gateway and auth-service'.",
+          "judge_error": false
+        }
+      ],
+      "context_recall": 1.0,
+      "cites_relevant_section": false,
+      "correctness": 1.0,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-005 was caused by an expired TLS certificate",
+          "supported": true,
+          "reason": "directly stated",
+          "judge_error": false
+        },
+        {
+          "claim": "PM-022 was caused by an expired TLS certificate",
+          "supported": true,
+          "reason": "directly stated",
+          "judge_error": false
+        }
+      ]
+    },
+    {
+      "id": "H-08",
+      "use_case": "change-risk",
+      "answerable": true,
+      "answer": "During a previous node pool upgrade, the upgrade setting was copied from the staging cluster, where fast upgrades were preferred, and was applied to the production cluster with a surge setting that drained 10 nodes at the same time [PM-019#root-cause]. This caused several services, including `checkout-api`, to have all their replicas evicted together, leading to a brief outage [PM-019#impact]. The lack of a `PodDisruptionBudget` for these services contributed to the issue [PM-019#root-cause]. The upgrade was paused and resumed with a more gradual rollout to prevent similar issues [PM-019#resolution]. The production cluster now has `PodDisruptionBudgets` with `maxUnavailable: 25%` and topology spread constraints to mitigate such issues [PM-019#action-items]. This experience highlighted the importance of separate upgrade settings for staging and production clusters [PM-019#action-items].",
+      "refused": false,
+      "context_sections": [
+        "PM-019#summary",
+        "PM-019#impact",
+        "PM-019#timeline",
+        "PM-019#root-cause",
+        "PM-019#resolution",
+        "PM-019#action-items",
+        "PM-019#lessons-learned",
+        "PM-009#summary",
+        "PM-009#impact",
+        "PM-009#timeline",
+        "PM-009#root-cause",
+        "PM-009#resolution",
+        "PM-009#action-items",
+        "PM-009#lessons-learned"
+      ],
+      "citations": [
+        "PM-019#root-cause",
+        "PM-019#impact",
+        "PM-019#resolution",
+        "PM-019#action-items"
+      ],
+      "invalid_citations": [],
+      "top_score": 0.752,
+      "retrieval_ms": 172.8,
+      "generation_ms": 48782.7,
+      "faithfulness": 1.0,
+      "judge_errors": 0,
+      "claims": [
+        {
+          "claim": "During a previous node pool upgrade, the upgrade setting was copied from the staging cluster with a surge setting that drained 10 nodes at the same time",
+          "supported": true,
+          "reason": "The context mentions 'Node pool upgrade started with `maxUnavailable: 10` out of 30 nodes.'",
+          "judge_error": false
+        },
+        {
+          "claim": "This caused several services, including `checkout-api`, to have all their replicas evicted together",
+          "supported": true,
+          "reason": "The context states 'checkout-api fully unavailable for 6 minutes and degraded for 15 minutes.' and 'ledger-service paused consumption for 11 minutes; lag recovered without data loss.'",
+          "judge_error": false
+        },
+        {
+          "claim": "The lack of a `PodDisruptionBudget` for these services contributed to the issue",
+          "supported": true,
+          "reason": "The context mentions 'checkout-api's 8 replicas happened to be packed on 6 nodes, all of which were among the first 10 drained. Without a PodDisruptionBudget, the eviction API allowed all of them to be removed.'",
+          "judge_error": false
+        },
+        {
+          "claim": "The upgrade was paused and resumed with a more gradual rollout to prevent similar issues",
+          "supported": true,
+          "reason": "The context states 'The upgrade was paused and resumed with `maxUnavailable: 1` and `maxSurge: 3`.'",
+          "judge_error": false
+        },
+        {
+          "claim": "The production cluster now has `PodDisruptionBudgets` with `maxUnavailable: 25%` and topology spread constraints to mitigate such issues",
+          "supported": true,
+          "reason": "The context mentions 'Every production Deployment now has a PodDisruptionBudget with `maxUnavailable: 25%`, and a topology spread constraint across zones and nodes.'",
+          "judge_error": false
+        },
+        {
+          "claim": "This experience highlighted the importance of separate upgrade settings for staging and production clusters",
+          "supported": true,
+          "reason": "The context states 'Separate upgrade settings for staging and production (Platform team).' and 'Infrastructure maintenance can cause the same outage as a bad deploy. Disruption budgets are what make voluntary disruptions safe.'",
+          "judge_error": false
+        }
+      ],
+      "context_recall": 1.0,
+      "cites_relevant_section": true,
+      "correctness": 1.0,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "The upgrade setting, copied from staging, drained 10 nodes at once during PM-019.",
+          "supported": true,
+          "reason": "The context states that the surge setting drained 10 nodes at the same time.",
+          "judge_error": false
+        },
+        {
+          "claim": "Services had no PodDisruptionBudget during PM-019.",
+          "supported": true,
+          "reason": "The context mentions the lack of a PodDisruptionBudget for these services.",
+          "judge_error": false
+        },
+        {
+          "claim": "All checkout-api replicas, packed onto drained nodes, were evicted together during PM-019.",
+          "supported": true,
+          "reason": "The context states that several services, including `checkout-api`, to have all their replicas evicted together.",
+          "judge_error": false
+        }
+      ]
+    },
+    {
+      "id": "H-09",
+      "use_case": "history",
+      "answerable": true,
+      "answer": "[PM-006] and [PM-029]",
+      "refused": false,
+      "context_sections": [
+        "PM-029#summary",
+        "PM-029#impact",
+        "PM-029#timeline",
+        "PM-029#root-cause",
+        "PM-029#resolution",
+        "PM-029#action-items",
+        "PM-029#lessons-learned",
+        "PM-006#summary",
+        "PM-006#impact",
+        "PM-006#timeline",
+        "PM-006#root-cause",
+        "PM-006#resolution",
+        "PM-006#action-items",
+        "PM-006#lessons-learned"
+      ],
+      "citations": [],
+      "invalid_citations": [],
+      "top_score": 0.4423,
+      "retrieval_ms": 336.6,
+      "generation_ms": 18807.0,
+      "faithfulness": 1.0,
+      "judge_errors": 0,
+      "claims": [
+        {
+          "claim": "payments-gateway has been involved in [PM-006]",
+          "supported": true,
+          "reason": "payments-gateway was involved in PM-006 as it was responsible for sending the Idempotency-Key and had a timeout change.",
+          "judge_error": false
+        },
+        {
+          "claim": "payments-gateway has been involved in [PM-029]",
+          "supported": true,
+          "reason": "payments-gateway was involved in PM-029 as it had a timeout change and was responsible for sending the Idempotency-Key.",
+          "judge_error": false
+        }
+      ],
+      "context_recall": 0.5,
+      "cites_relevant_section": false,
+      "correctness": 0.0,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "payments-gateway was involved in PM-006",
+          "supported": false,
+          "reason": "PM-006 is mentioned but not payments-gateway",
+          "judge_error": false
+        },
+        {
+          "claim": "payments-gateway was involved in PM-015",
+          "supported": false,
+          "reason": "PM-015 is not mentioned",
+          "judge_error": false
+        }
+      ]
+    },
+    {
+      "id": "H-10",
+      "use_case": "debug-symptom",
+      "answerable": true,
+      "answer": "The merchant dashboard is missing recent orders and read replica lag keeps growing because the ETL query was running a full sequential scan of the 380-million-row `orders` table on the read replica every 15 minutes, causing the replica's disk I/O to saturate and WAL replay to fall behind [PM-025#root-cause]. The query filtered on `date_trunc('day', created_at)`, which cannot use the index on `created_at`, so the planner chose a sequential scan [PM-025#root-cause]. The replica settings `hot_standby_feedback=on` and long-running queries also delayed WAL replay to avoid conflicts [PM-025#root-cause]. The incident was resolved by pausing the ETL job, rewriting the query to filter on a `created_at` range, and moving the reporting workloads to a dedicated analytics replica [PM-025#resolution].",
+      "refused": false,
+      "context_sections": [
+        "PM-025#summary",
+        "PM-025#impact",
+        "PM-025#timeline",
+        "PM-025#root-cause",
+        "PM-025#resolution",
+        "PM-025#action-items",
+        "PM-025#lessons-learned",
+        "PM-007#summary",
+        "PM-007#impact",
+        "PM-007#timeline",
+        "PM-007#root-cause",
+        "PM-007#resolution",
+        "PM-007#action-items",
+        "PM-007#lessons-learned"
+      ],
+      "citations": [
+        "PM-025#root-cause",
+        "PM-025#resolution"
+      ],
+      "invalid_citations": [],
+      "top_score": 0.7037,
+      "retrieval_ms": 108.0,
+      "generation_ms": 50447.8,
+      "faithfulness": 1.0,
+      "judge_errors": 0,
+      "claims": [
+        {
+          "claim": "The merchant dashboard is missing recent orders and read replica lag keeps growing because the ETL query was running a full sequential scan of the 380-million-row `orders` table on the read replica every 15 minutes, causing the replica's disk I/O to saturate and WAL replay to fall behind",
+          "supported": true,
+          "reason": "The context states that the ETL query ran a full sequential scan of the 380-million-row `orders` table on the read replica every 15 minutes, causing the replica's disk I/O to saturate and WAL replay to fall behind.",
+          "judge_error": false
+        },
+        {
+          "claim": "The query filtered on `date_trunc('day', created_at)`",
+          "supported": true,
+          "reason": "The context states that the query filtered on `date_trunc('day', created_at)`.",
+          "judge_error": false
+        },
+        {
+          "claim": "The planner chose a sequential scan",
+          "supported": true,
+          "reason": "The context states that the planner chose a sequential scan.",
+          "judge_error": false
+        },
+        {
+          "claim": "The incident was resolved by pausing the ETL job",
+          "supported": true,
+          "reason": "The context states that the ETL job was paused, which resolved the incident.",
+          "judge_error": false
+        },
+        {
+          "claim": "The incident was resolved by rewriting the query to filter on a `created_at` range",
+          "supported": true,
+          "reason": "The context states that the query was rewritten to use index-friendly range filters, which resolved the incident.",
+          "judge_error": false
+        },
+        {
+          "claim": "The incident was resolved by moving the reporting workloads to a dedicated analytics replica",
+          "supported": true,
+          "reason": "The context states that the reporting workloads were moved to a dedicated analytics replica, which resolved the incident.",
+          "judge_error": false
+        }
+      ],
+      "context_recall": 1.0,
+      "cites_relevant_section": true,
+      "correctness": 0.5,
+      "correctness_judge_errors": 0,
+      "expected_facts": [
+        {
+          "claim": "PM-025 caused the recent orders to be missing",
+          "supported": false,
+          "reason": "The context does not explicitly state that PM-025 caused the recent orders to be missing.",
+          "judge_error": false
+        },
+        {
+          "claim": "PM-025 caused read replica lag to keep growing",
+          "supported": true,
+          "reason": "The context states that the ETL query was running a full sequential scan of the 380-million-row `orders` table on the read replica every 15 minutes, causing the replica's disk I/O to saturate and WAL replay to fall behind, which is a part of PM-025.",
+          "judge_error": false
+        }
+      ]
+    },
+    {
+      "id": "H-11",
+      "use_case": "negative",
+      "answerable": false,
+      "answer": "I could not find this in the post-mortems.",
+      "refused": true,
+      "context_sections": [
+        "PM-022#summary",
+        "PM-022#impact",
+        "PM-022#timeline",
+        "PM-022#root-cause",
+        "PM-022#resolution",
+        "PM-022#action-items",
+        "PM-022#lessons-learned",
+        "PM-005#summary",
+        "PM-005#impact",
+        "PM-005#timeline",
+        "PM-005#root-cause",
+        "PM-005#resolution",
+        "PM-005#action-items",
+        "PM-005#lessons-learned"
+      ],
+      "citations": [],
+      "invalid_citations": [],
+      "top_score": 0.5674,
+      "retrieval_ms": 294.1,
+      "generation_ms": 6775.3,
+      "faithfulness": null,
+      "judge_errors": 0,
+      "claims": []
+    },
+    {
+      "id": "H-12",
+      "use_case": "negative",
+      "answerable": false,
+      "answer": "I could not find this in the post-mortems.",
+      "refused": true,
+      "context_sections": [
+        "PM-013#summary",
+        "PM-013#impact",
+        "PM-013#timeline",
+        "PM-013#root-cause",
+        "PM-013#resolution",
+        "PM-013#action-items",
+        "PM-013#lessons-learned",
+        "PM-026#summary",
+        "PM-026#impact",
+        "PM-026#timeline",
+        "PM-026#root-cause",
+        "PM-026#resolution",
+        "PM-026#action-items",
+        "PM-026#lessons-learned"
+      ],
+      "citations": [],
+      "invalid_citations": [],
+      "top_score": 0.3852,
+      "retrieval_ms": 243.5,
+      "generation_ms": 26225.7,
+      "faithfulness": null,
+      "judge_errors": 0,
+      "claims": []
+    }
+  ]
+}
