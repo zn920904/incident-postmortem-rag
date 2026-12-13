@@ -1,0 +1,97 @@
+"""Build and open the Chroma vector index.
+
+Nothing here runs at import time: models and database connections are created by the
+functions below, so tests and the API decide when to pay that cost.
+
+    python -m pmrag.index        # rebuild the local index from data/postmortems
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import time
+import warnings
+
+os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")  # must be set before chromadb is imported
+
+import chromadb  # noqa: E402
+from langchain_community.vectorstores import Chroma  # noqa: E402
+from langchain_core.embeddings import Embeddings  # noqa: E402
+
+from pmrag.chunking import Chunk, ChunkConfig, chunk_corpus  # noqa: E402
+from pmrag.config import PROJECT_ROOT, Settings  # noqa: E402
+from pmrag.corpus import load_corpus  # noqa: E402
+
+# LangChain 0.3 marks these community wrappers as deprecated in favour of separate
+# packages; the pinned versions work, so keep the output readable.
+warnings.filterwarnings("ignore", message=r".*was deprecated in LangChain.*")
+
+COLLECTION_METADATA = {"hnsw:space": "cosine"}
+BATCH_SIZE = 64
+
+
+def make_embeddings(settings: Settings) -> Embeddings:
+    """Sentence-transformers model, normalised so cosine similarity is a dot product."""
+    from langchain_community.embeddings import HuggingFaceEmbeddings
+
+    return HuggingFaceEmbeddings(
+        model_name=settings.embedding_model,
+        encode_kwargs={"normalize_embeddings": True},
+    )
+
+
+def make_client(settings: Settings) -> chromadb.ClientAPI:
+    """A Chroma server when CHROMA_HOST is set (Docker Compose), otherwise a local folder."""
+    if settings.chroma_host:
+        return chromadb.HttpClient(host=settings.chroma_host, port=settings.chroma_port)
+    return chromadb.PersistentClient(path=str(settings.chroma_dir))
+
+
+def open_store(settings: Settings, embeddings: Embeddings, client: chromadb.ClientAPI | None = None) -> Chroma:
+    return Chroma(
+        client=client or make_client(settings),
+        collection_name=settings.collection,
+        embedding_function=embeddings,
+        collection_metadata=COLLECTION_METADATA,
+    )
+
+
+def build_index(chunks: list[Chunk], settings: Settings, embeddings: Embeddings,
+                client: chromadb.ClientAPI | None = None) -> Chroma:
+    """Drop and recreate the collection, then add every chunk with its stable ID."""
+    client = client or make_client(settings)
+    try:
+        client.delete_collection(settings.collection)
+    except Exception:  # collection does not exist yet; the error type differs by version
+        pass
+    store = open_store(settings, embeddings, client)
+    for start in range(0, len(chunks), BATCH_SIZE):
+        batch = chunks[start:start + BATCH_SIZE]
+        store.add_texts(
+            texts=[c.text for c in batch],
+            metadatas=[c.metadata for c in batch],
+            ids=[c.chunk_id for c in batch],
+        )
+    return store
+
+
+def main() -> int:
+    settings = Settings.from_env()
+    docs = load_corpus(settings.data_dir, PROJECT_ROOT)
+    config = ChunkConfig()
+    chunks = chunk_corpus(docs, config)
+    start = time.perf_counter()
+    store = build_index(chunks, settings, make_embeddings(settings))
+    count = store._collection.count()
+    where = f"{settings.chroma_host}:{settings.chroma_port}" if settings.chroma_host else "chroma_db/"
+    print(f"documents   {len(docs)}")
+    print(f"chunks      {len(chunks)} (chunk_size={config.chunk_size}, overlap={config.chunk_overlap})")
+    print(f"indexed     {count} vectors in collection '{settings.collection}' at {where}")
+    print(f"model       {settings.embedding_model}")
+    print(f"took        {time.perf_counter() - start:.1f}s")
+    return 0 if count == len(chunks) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

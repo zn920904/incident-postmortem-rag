@@ -7,7 +7,7 @@ ifeq ($(UNAME_S),Linux)
 TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
 endif
 
-.PHONY: install test hygiene check-env corpus freeze
+.PHONY: install test hygiene check-env corpus freeze index eval-retrieval
 
 install:  ## Install torch, then pinned runtime and dev dependencies
 	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
@@ -27,3 +27,9 @@ corpus:  ## Validate the post-mortem corpus and print statistics
 
 freeze:  ## Re-fingerprint the frozen evaluation sets (only for a deliberate, logged change)
 	$(PYTHON) scripts/freeze_eval_sets.py
+
+index:  ## Chunk the corpus, embed it and rebuild the local Chroma index
+	$(PYTHON) -m pmrag.index
+
+eval-retrieval:  ## Score dense retrieval on the golden set and write results/retrieval/golden_dense.json
+	$(PYTHON) -m pmrag.evaluate retrieval --method dense
