@@ -69,10 +69,10 @@ baseline:  ## Write eval/baseline.json from the committed golden-set results (de
 	$(PYTHON) -m pmrag.gates baseline
 
 gate:  ## Regression gates: live retrieval + replayed generation against eval/baseline.json (needs `make index`)
-	$(PYTHON) -m pytest -m gate -v
+	$(PYTHON) -m pytest -m gate -v -rP
 
 ci:  ## What CI runs, in order (hygiene --ci: no local git config on the runner)
 	$(PYTHON) scripts/check_hygiene.py --ci
 	$(PYTHON) -m pytest -m "not llm and not gate"
 	$(PYTHON) -m pmrag.index
-	$(PYTHON) -m pytest -m gate -v
+	$(PYTHON) -m pytest -m gate -v -rP

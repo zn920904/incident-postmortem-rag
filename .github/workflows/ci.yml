@@ -56,4 +56,4 @@ jobs:
         run: python -m pmrag.index
 
       - name: Regression gates (live retrieval, replayed generation)
-        run: python -m pytest -m gate -v
+        run: python -m pytest -m gate -v -rP
