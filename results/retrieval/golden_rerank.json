@@ -7,23 +7,23 @@
   "overall": {
     "n": 24,
     "k": 4,
-    "hit@4": 0.6667,
-    "recall@4": 0.4271,
-    "precision@4": 0.2083,
-    "mrr": 0.3675,
-    "ndcg@4": 0.3247,
-    "top1_hits": 4
+    "hit@4": 0.7083,
+    "recall@4": 0.4479,
+    "precision@4": 0.2188,
+    "mrr": 0.4092,
+    "ndcg@4": 0.3503,
+    "top1_hits": 5
   },
   "by_use_case": {
     "change-risk": {
       "n": 3,
       "k": 4,
-      "hit@4": 0.6667,
-      "recall@4": 0.6667,
-      "precision@4": 0.3333,
-      "mrr": 0.6667,
-      "ndcg@4": 0.6667,
-      "top1_hits": 2
+      "hit@4": 1.0,
+      "recall@4": 0.8333,
+      "precision@4": 0.4167,
+      "mrr": 1.0,
+      "ndcg@4": 0.871,
+      "top1_hits": 3
     },
     "debug-error": {
       "n": 5,
@@ -77,8 +77,8 @@
     }
   },
   "latency_ms": {
-    "p50": 147.79,
-    "p95": 160.33,
+    "p50": 148.05,
+    "p95": 165.23,
     "repeats_per_question": 3
   },
   "questions": [
@@ -102,7 +102,7 @@
         "PM-018#impact"
       ],
       "top1_score": 4.6413,
-      "latency_ms": 162.06,
+      "latency_ms": 165.23,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -127,7 +127,7 @@
         "PM-024#action-items"
       ],
       "top1_score": 3.1767,
-      "latency_ms": 149.59,
+      "latency_ms": 146.95,
       "first_relevant_rank": 4,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -152,7 +152,7 @@
         "PM-005#impact"
       ],
       "top1_score": 3.0041,
-      "latency_ms": 142.65,
+      "latency_ms": 136.75,
       "first_relevant_rank": null,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -164,19 +164,19 @@
         "PM-018#root-cause"
       ],
       "ranked_sections": [
+        "PM-018#timeline",
         "PM-018#impact",
         "PM-028#lessons-learned",
         "PM-021#root-cause",
-        "PM-019#lessons-learned",
         "PM-028#action-items",
         "PM-028#root-cause",
         "PM-019#impact",
-        "PM-009#impact",
         "PM-015#impact",
-        "PM-009#timeline"
+        "PM-009#timeline",
+        "PM-027#root-cause"
       ],
-      "top1_score": -1.3793,
-      "latency_ms": 152.61,
+      "top1_score": 3.2163,
+      "latency_ms": 212.99,
       "first_relevant_rank": null,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -201,7 +201,7 @@
         "PM-029#timeline"
       ],
       "top1_score": 8.3593,
-      "latency_ms": 160.33,
+      "latency_ms": 158.49,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -225,7 +225,7 @@
         "PM-005#summary"
       ],
       "top1_score": 5.4827,
-      "latency_ms": 150.16,
+      "latency_ms": 155.03,
       "first_relevant_rank": null,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -249,7 +249,7 @@
         "PM-018#impact"
       ],
       "top1_score": 6.7156,
-      "latency_ms": 155.09,
+      "latency_ms": 148.05,
       "first_relevant_rank": 5,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -274,7 +274,7 @@
         "PM-011#impact"
       ],
       "top1_score": 6.4437,
-      "latency_ms": 153.55,
+      "latency_ms": 158.62,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -299,7 +299,7 @@
         "PM-026#resolution"
       ],
       "top1_score": 6.8758,
-      "latency_ms": 155.59,
+      "latency_ms": 159.76,
       "first_relevant_rank": 2,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -324,7 +324,7 @@
         "PM-022#timeline"
       ],
       "top1_score": 7.7875,
-      "latency_ms": 154.49,
+      "latency_ms": 163.99,
       "first_relevant_rank": 4,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -349,7 +349,7 @@
         "PM-017#resolution"
       ],
       "top1_score": 1.9868,
-      "latency_ms": 149.26,
+      "latency_ms": 152.44,
       "first_relevant_rank": 4,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -374,7 +374,7 @@
         "PM-005#timeline"
       ],
       "top1_score": 3.184,
-      "latency_ms": 148.39,
+      "latency_ms": 152.66,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -399,7 +399,7 @@
         "PM-026#summary"
       ],
       "top1_score": 5.3946,
-      "latency_ms": 159.08,
+      "latency_ms": 158.9,
       "first_relevant_rank": 2,
       "hit@4": 1.0,
       "recall@4": 1.0
@@ -424,7 +424,7 @@
         "PM-020#impact"
       ],
       "top1_score": 5.491,
-      "latency_ms": 155.23,
+      "latency_ms": 154.22,
       "first_relevant_rank": 9,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -449,7 +449,7 @@
         "PM-020#lessons-learned"
       ],
       "top1_score": 4.8713,
-      "latency_ms": 140.62,
+      "latency_ms": 136.96,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -474,7 +474,7 @@
         "PM-015#action-items"
       ],
       "top1_score": 2.3053,
-      "latency_ms": 147.6,
+      "latency_ms": 147.28,
       "first_relevant_rank": 1,
       "hit@4": 1.0,
       "recall@4": 1.0
@@ -499,7 +499,7 @@
         "PM-010#root-cause"
       ],
       "top1_score": -0.4936,
-      "latency_ms": 138.48,
+      "latency_ms": 135.94,
       "first_relevant_rank": 4,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -523,7 +523,7 @@
         "PM-025#summary"
       ],
       "top1_score": 4.9395,
-      "latency_ms": 147.79,
+      "latency_ms": 152.04,
       "first_relevant_rank": 1,
       "hit@4": 1.0,
       "recall@4": 1.0
@@ -547,7 +547,7 @@
         "PM-013#timeline"
       ],
       "top1_score": 1.3206,
-      "latency_ms": 137.27,
+      "latency_ms": 135.13,
       "first_relevant_rank": 7,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -567,12 +567,12 @@
         "PM-014#lessons-learned",
         "PM-014#impact",
         "PM-014#timeline",
+        "PM-023#lessons-learned",
         "PM-003#resolution",
-        "PM-003#summary",
-        "PM-003#lessons-learned"
+        "PM-003#summary"
       ],
       "top1_score": -1.0995,
-      "latency_ms": 142.56,
+      "latency_ms": 145.17,
       "first_relevant_rank": 1,
       "hit@4": 1.0,
       "recall@4": 1.0
@@ -597,7 +597,7 @@
         "PM-009#action-items"
       ],
       "top1_score": 2.9677,
-      "latency_ms": 155.52,
+      "latency_ms": 157.88,
       "first_relevant_rank": 1,
       "hit@4": 1.0,
       "recall@4": 1.0
@@ -610,6 +610,7 @@
         "PM-013#root-cause"
       ],
       "ranked_sections": [
+        "PM-013#root-cause",
         "PM-003#impact",
         "PM-027#timeline",
         "PM-027#action-items",
@@ -617,15 +618,14 @@
         "PM-011#impact",
         "PM-021#timeline",
         "PM-021#resolution",
-        "PM-021#action-items",
         "PM-021#root-cause",
         "PM-021#lessons-learned"
       ],
-      "top1_score": -3.9106,
-      "latency_ms": 154.05,
-      "first_relevant_rank": null,
-      "hit@4": 0.0,
-      "recall@4": 0.0
+      "top1_score": -3.1598,
+      "latency_ms": 152.33,
+      "first_relevant_rank": 1,
+      "hit@4": 1.0,
+      "recall@4": 0.5
     },
     {
       "id": "G-23",
@@ -644,12 +644,12 @@
         "PM-002#root-cause",
         "PM-002#timeline",
         "PM-014#impact",
-        "PM-001#root-cause",
         "PM-013#timeline",
+        "PM-001#impact",
         "PM-025#impact"
       ],
       "top1_score": 2.6003,
-      "latency_ms": 137.52,
+      "latency_ms": 137.04,
       "first_relevant_rank": 2,
       "hit@4": 1.0,
       "recall@4": 0.25
@@ -674,7 +674,7 @@
         "PM-007#lessons-learned"
       ],
       "top1_score": 3.995,
-      "latency_ms": 142.54,
+      "latency_ms": 146.68,
       "first_relevant_rank": 5,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -696,26 +696,26 @@
         "PM-015#impact"
       ],
       "top1_score": -2.1141,
-      "latency_ms": 140.12
+      "latency_ms": 140.83
     },
     {
       "id": "G-26",
       "use_case": "negative",
       "relevant": [],
       "ranked_sections": [
+        "PM-020#timeline",
         "PM-020#summary",
         "PM-020#lessons-learned",
         "PM-002#impact",
         "PM-020#impact",
+        "PM-024#lessons-learned",
         "PM-020#resolution",
         "PM-002#summary",
-        "PM-020#action-items",
-        "PM-002#resolution",
-        "PM-002#timeline",
-        "PM-012#root-cause"
+        "PM-026#summary",
+        "PM-020#action-items"
       ],
-      "top1_score": -2.1451,
-      "latency_ms": 136.65
+      "top1_score": -1.7231,
+      "latency_ms": 144.63
     },
     {
       "id": "G-27",
@@ -725,16 +725,16 @@
         "PM-026#impact",
         "PM-028#timeline",
         "PM-028#impact",
-        "PM-021#root-cause",
         "PM-008#root-cause",
         "PM-025#timeline",
         "PM-008#summary",
         "PM-026#root-cause",
+        "PM-020#timeline",
         "PM-020#summary",
         "PM-008#timeline"
       ],
       "top1_score": -6.8576,
-      "latency_ms": 134.31
+      "latency_ms": 147.69
     },
     {
       "id": "G-28",
@@ -753,7 +753,7 @@
         "PM-021#root-cause"
       ],
       "top1_score": -0.1877,
-      "latency_ms": 147.14
+      "latency_ms": 151.95
     },
     {
       "id": "G-29",
@@ -772,7 +772,7 @@
         "PM-026#root-cause"
       ],
       "top1_score": -6.9264,
-      "latency_ms": 143.02
+      "latency_ms": 144.94
     },
     {
       "id": "G-30",
@@ -791,7 +791,7 @@
         "PM-020#resolution"
       ],
       "top1_score": -9.3905,
-      "latency_ms": 141.96
+      "latency_ms": 147.95
     }
   ],
   "config": {

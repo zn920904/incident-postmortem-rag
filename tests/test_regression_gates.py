@@ -66,6 +66,27 @@ def test_retrieval_gate(method, baseline, golden, factory):
         pytest.fail(f"{report}\nper-question changes against the recorded run:\n{moved}")
 
 
+def test_dense_search_is_exact(golden, factory):
+    """The vector store must return the true top-N chunks (brute-force cosine). Approximate
+    search would make every retrieval number depend on how the index happened to be built."""
+    from pmrag.config import Settings
+    from pmrag.index import make_embeddings
+    from pmrag.retrieval import CANDIDATES
+
+    lines, meta = gates.exactness_report(factory.dense().store, make_embeddings(Settings.from_env()), golden, CANDIDATES)
+    assert not lines, f"dense search is approximate (collection metadata {meta}):\n" + "\n".join(lines)
+
+
+@pytest.mark.parametrize("run", gates.GENERATION_RUNS)
+def test_generation_context_replay(run, golden, factory, docs):
+    """Retrieval must still select the context each recorded answer was generated from;
+    otherwise the recorded answers describe a different system and must be regenerated."""
+    result = json.loads(gates.generation_result_path(run).read_text())
+    selected = gates.select_contexts(result, factory(result["method"]), docs, golden)
+    diffs = gates.context_diffs(result["questions"], selected)
+    assert not diffs, f"{len(diffs)} questions now get a different context; rerun generation:\n" + "\n".join(diffs)
+
+
 @pytest.mark.parametrize("run", gates.GENERATION_RUNS)
 def test_generation_gate(run, baseline):
     try:

@@ -158,3 +158,26 @@ def test_tolerances_cover_every_gated_metric():
     keys = summarize([_row("G-01", True, "x [PM-001#root-cause]")]).keys()
     assert set(gates.GENERATION_TOLERANCE) <= set(keys)
     assert gates.HIGHER_IS_BETTER <= set(gates.GENERATION_TOLERANCE)
+
+
+def test_context_diffs_flags_changed_contexts():
+    rows = [{"id": "G-01", "context_sections": ["PM-001#summary", "PM-002#summary"]},
+            {"id": "G-02", "context_sections": ["PM-003#summary"]}]
+    selected = {"G-01": ["PM-001#summary", "PM-002#summary"], "G-02": ["PM-004#summary"]}
+    assert gates.context_diffs(rows, selected) == [
+        "G-02: context now ['PM-004#summary'], recorded ['PM-003#summary']"]
+
+
+def test_index_uses_exact_search_settings(hashing_store):
+    meta = hashing_store._collection.metadata
+    assert meta["hnsw:search_ef"] >= 100 and meta["hnsw:space"] == "cosine"
+
+
+def test_exactness_report_is_clean_with_exact_settings(hashing_store, docs):
+    from pmrag.golden import load_questions
+    from tests.conftest import HashingEmbeddings
+
+    questions = load_questions(gates.GOLDEN_SET)
+    lines, meta = gates.exactness_report(hashing_store, HashingEmbeddings(), questions, n=20)
+    assert lines == [], lines
+    assert meta["hnsw:search_ef"] == 200

@@ -67,8 +67,8 @@
     }
   },
   "latency_ms": {
-    "p50": 146.14,
-    "p95": 158.39,
+    "p50": 146.8,
+    "p95": 156.44,
     "repeats_per_question": 3
   },
   "questions": [
@@ -86,13 +86,13 @@
         "PM-001#root-cause",
         "PM-001#timeline",
         "PM-030#impact",
-        "PM-002#root-cause",
         "PM-008#impact",
         "PM-025#impact",
-        "PM-030#timeline"
+        "PM-030#timeline",
+        "PM-030#summary"
       ],
       "top1_score": 2.27,
-      "latency_ms": 147.9,
+      "latency_ms": 155.19,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 1.0
@@ -117,7 +117,7 @@
         "PM-009#summary"
       ],
       "top1_score": 0.9858,
-      "latency_ms": 152.46,
+      "latency_ms": 155.13,
       "first_relevant_rank": null,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -142,7 +142,7 @@
         "PM-011#impact"
       ],
       "top1_score": 6.3218,
-      "latency_ms": 132.43,
+      "latency_ms": 156.44,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -166,7 +166,7 @@
         "PM-021#summary"
       ],
       "top1_score": 0.2689,
-      "latency_ms": 146.42,
+      "latency_ms": 146.8,
       "first_relevant_rank": 4,
       "hit@4": 1.0,
       "recall@4": 1.0
@@ -191,7 +191,7 @@
         "PM-028#impact"
       ],
       "top1_score": 5.0754,
-      "latency_ms": 158.39,
+      "latency_ms": 151.86,
       "first_relevant_rank": 4,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -216,7 +216,7 @@
         "PM-006#summary"
       ],
       "top1_score": 3.8352,
-      "latency_ms": 136.55,
+      "latency_ms": 139.64,
       "first_relevant_rank": 4,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -241,7 +241,7 @@
         "PM-005#resolution"
       ],
       "top1_score": 3.7498,
-      "latency_ms": 130.64,
+      "latency_ms": 131.79,
       "first_relevant_rank": 7,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -265,7 +265,7 @@
         "PM-008#summary"
       ],
       "top1_score": 5.4999,
-      "latency_ms": 154.71,
+      "latency_ms": 155.09,
       "first_relevant_rank": 2,
       "hit@4": 1.0,
       "recall@4": 1.0
@@ -290,7 +290,7 @@
         "PM-015#impact"
       ],
       "top1_score": 1.7865,
-      "latency_ms": 131.89,
+      "latency_ms": 129.04,
       "first_relevant_rank": 2,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -314,7 +314,7 @@
         "PM-002#action-items"
       ],
       "top1_score": 5.4754,
-      "latency_ms": 149.83,
+      "latency_ms": 145.6,
       "first_relevant_rank": 7,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -336,7 +336,7 @@
         "PM-020#timeline"
       ],
       "top1_score": 2.6832,
-      "latency_ms": 146.14
+      "latency_ms": 150.41
     },
     {
       "id": "H-12",
@@ -355,7 +355,7 @@
         "PM-009#root-cause"
       ],
       "top1_score": -4.4229,
-      "latency_ms": 138.19
+      "latency_ms": 141.44
     }
   ],
   "config": {

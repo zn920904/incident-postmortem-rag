@@ -67,8 +67,8 @@
     }
   },
   "latency_ms": {
-    "p50": 150.21,
-    "p95": 156.92,
+    "p50": 152.05,
+    "p95": 228.08,
     "repeats_per_question": 3
   },
   "questions": [
@@ -92,7 +92,7 @@
         "PM-030#timeline"
       ],
       "top1_score": 2.27,
-      "latency_ms": 152.51,
+      "latency_ms": 151.2,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 1.0
@@ -117,7 +117,7 @@
         "PM-018#timeline"
       ],
       "top1_score": 0.9858,
-      "latency_ms": 154.35,
+      "latency_ms": 155.34,
       "first_relevant_rank": 5,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -142,7 +142,7 @@
         "PM-025#impact"
       ],
       "top1_score": 6.3218,
-      "latency_ms": 151.0,
+      "latency_ms": 155.7,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -166,7 +166,7 @@
         "PM-018#summary"
       ],
       "top1_score": 0.2689,
-      "latency_ms": 148.08,
+      "latency_ms": 154.83,
       "first_relevant_rank": 4,
       "hit@4": 1.0,
       "recall@4": 1.0
@@ -191,7 +191,7 @@
         "PM-028#impact"
       ],
       "top1_score": 5.0754,
-      "latency_ms": 153.69,
+      "latency_ms": 177.16,
       "first_relevant_rank": 4,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -216,7 +216,7 @@
         "PM-029#impact"
       ],
       "top1_score": 3.8352,
-      "latency_ms": 137.47,
+      "latency_ms": 139.61,
       "first_relevant_rank": 4,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -241,7 +241,7 @@
         "PM-005#resolution"
       ],
       "top1_score": 3.7498,
-      "latency_ms": 135.92,
+      "latency_ms": 144.28,
       "first_relevant_rank": 7,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -265,7 +265,7 @@
         "PM-028#timeline"
       ],
       "top1_score": 5.4999,
-      "latency_ms": 156.92,
+      "latency_ms": 156.74,
       "first_relevant_rank": 2,
       "hit@4": 1.0,
       "recall@4": 1.0
@@ -290,7 +290,7 @@
         "PM-021#impact"
       ],
       "top1_score": 1.7865,
-      "latency_ms": 141.47,
+      "latency_ms": 228.08,
       "first_relevant_rank": 2,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -314,7 +314,7 @@
         "PM-016#impact"
       ],
       "top1_score": 5.4754,
-      "latency_ms": 150.21,
+      "latency_ms": 151.22,
       "first_relevant_rank": 7,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -336,7 +336,7 @@
         "PM-020#timeline"
       ],
       "top1_score": 2.6832,
-      "latency_ms": 146.26
+      "latency_ms": 146.93
     },
     {
       "id": "H-12",
@@ -355,7 +355,7 @@
         "PM-026#timeline"
       ],
       "top1_score": -4.9782,
-      "latency_ms": 152.45
+      "latency_ms": 152.05
     }
   ],
   "config": {

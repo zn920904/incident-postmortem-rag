@@ -27,7 +27,12 @@ from pmrag.corpus import load_corpus  # noqa: E402
 # packages; the pinned versions work, so keep the output readable.
 warnings.filterwarnings("ignore", message=r".*was deprecated in LangChain.*")
 
-COLLECTION_METADATA = {"hnsw:space": "cosine"}
+# Chroma's HNSW defaults (search_ef=10) make dense search approximate: on a test with 300
+# clustered vectors a third of the queries missed true top-20 neighbours, and the graph
+# built by multi-threaded inserts can differ between builds, so results drift with every
+# rebuild. The corpus has a few hundred chunks, so a large ef costs nothing and makes the
+# search exact; pmrag.gates checks this against brute-force cosine on every CI run.
+COLLECTION_METADATA = {"hnsw:space": "cosine", "hnsw:search_ef": 200, "hnsw:construction_ef": 200}
 BATCH_SIZE = 64
 
 

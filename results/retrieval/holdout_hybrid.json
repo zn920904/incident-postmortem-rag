@@ -67,8 +67,8 @@
     }
   },
   "latency_ms": {
-    "p50": 32.54,
-    "p95": 41.34,
+    "p50": 37.98,
+    "p95": 47.52,
     "repeats_per_question": 3
   },
   "questions": [
@@ -92,7 +92,7 @@
         "PM-004#action-items"
       ],
       "top1_score": 0.0325,
-      "latency_ms": 38.76,
+      "latency_ms": 39.84,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -117,7 +117,7 @@
         "PM-019#root-cause"
       ],
       "top1_score": 0.0315,
-      "latency_ms": 32.54,
+      "latency_ms": 47.52,
       "first_relevant_rank": 14,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -142,7 +142,7 @@
         "PM-027#timeline"
       ],
       "top1_score": 0.0328,
-      "latency_ms": 33.3,
+      "latency_ms": 43.24,
       "first_relevant_rank": 4,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -166,7 +166,7 @@
         "PM-023#impact"
       ],
       "top1_score": 0.0328,
-      "latency_ms": 31.83,
+      "latency_ms": 36.9,
       "first_relevant_rank": 5,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -191,7 +191,7 @@
         "PM-029#impact"
       ],
       "top1_score": 0.0325,
-      "latency_ms": 41.34,
+      "latency_ms": 37.18,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -216,7 +216,7 @@
         "PM-025#impact"
       ],
       "top1_score": 0.0325,
-      "latency_ms": 38.63,
+      "latency_ms": 38.4,
       "first_relevant_rank": 6,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -241,7 +241,7 @@
         "PM-005#action-items"
       ],
       "top1_score": 0.0323,
-      "latency_ms": 30.15,
+      "latency_ms": 35.78,
       "first_relevant_rank": 3,
       "hit@4": 1.0,
       "recall@4": 0.5
@@ -265,7 +265,7 @@
         "PM-003#root-cause"
       ],
       "top1_score": 0.0328,
-      "latency_ms": 32.89,
+      "latency_ms": 37.98,
       "first_relevant_rank": 5,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -290,7 +290,7 @@
         "PM-010#impact"
       ],
       "top1_score": 0.032,
-      "latency_ms": 29.67,
+      "latency_ms": 31.89,
       "first_relevant_rank": 5,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -314,7 +314,7 @@
         "PM-023#impact"
       ],
       "top1_score": 0.0325,
-      "latency_ms": 33.48,
+      "latency_ms": 38.99,
       "first_relevant_rank": 7,
       "hit@4": 0.0,
       "recall@4": 0.0
@@ -336,7 +336,7 @@
         "PM-022#action-items"
       ],
       "top1_score": 0.0317,
-      "latency_ms": 28.94
+      "latency_ms": 36.63
     },
     {
       "id": "H-12",
@@ -355,7 +355,7 @@
         "PM-026#lessons-learned"
       ],
       "top1_score": 0.0325,
-      "latency_ms": 31.1
+      "latency_ms": 38.21
     }
   ],
   "config": {

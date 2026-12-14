@@ -282,6 +282,57 @@ def check_generation(run: str, result: dict, baseline: dict, golden_ids: Sequenc
     return report
 
 
+# ---------------------------------------------------------------- dense search exactness
+
+def exactness_report(store, embeddings, questions, n: int) -> tuple[list[str], dict]:
+    """Compare the vector store's top-n chunks with brute-force cosine over every stored
+    vector. Returns one line per question whose top-n misses a true neighbour, and the
+    collection metadata (which holds the HNSW settings)."""
+    import numpy as np
+
+    col = store._collection
+    data = col.get(include=["embeddings"])
+    ids, matrix = data["ids"], np.asarray(data["embeddings"], dtype=float)
+    matrix /= np.linalg.norm(matrix, axis=1, keepdims=True)
+    lines = []
+    for q in questions:
+        vec = np.asarray(embeddings.embed_query(q.question), dtype=float)
+        vec /= np.linalg.norm(vec)
+        sims = matrix @ vec
+        got = col.query(query_embeddings=[vec.tolist()], n_results=n)["ids"][0]
+        weakest = min(sims[ids.index(c)] for c in got)
+        # A chunk is missing only if it scores strictly better than the weakest returned one;
+        # chunks tied at the cut-off may legitimately go either way.
+        missing = [ids[j] for j in np.argsort(-sims, kind="stable")[:n]
+                   if ids[j] not in set(got) and sims[j] > weakest + 1e-6]
+        if missing:
+            lines.append(f"{q.id}: {len(missing)} of the true top {n} not returned, e.g. {missing[0]}")
+    return lines, dict(col.metadata or {})
+
+
+# ---------------------------------------------------------------- generation context replay
+
+def context_diffs(rows: Sequence[dict], selected: dict[str, list[str]]) -> list[str]:
+    """Questions whose recorded LLM context differs from what retrieval selects now. Any
+    difference means the recorded answers came from a different input."""
+    diffs = []
+    for r in rows:
+        now = selected.get(r["id"])
+        if now != r["context_sections"]:
+            diffs.append(f"{r['id']}: context now {now}, recorded {r['context_sections']}")
+    return diffs
+
+
+def select_contexts(result: dict, retriever, docs, questions) -> dict[str, list[str]]:
+    """Re-run retrieval and context selection (no LLM) for every question in a generation result."""
+    from pmrag.pipeline import RAGPipeline
+    from pmrag.retrieval import CANDIDATES, rank_sections
+
+    pipe = RAGPipeline(retriever, llm=None, docs=docs, k=result["k"], context_mode=result.get("context", "sections"))
+    return {q.id: pipe.select_sections(rank_sections(retriever.search(q.question, n=CANDIDATES)))
+            for q in questions}
+
+
 def golden_question_ids() -> list[str]:
     from pmrag.golden import load_questions
 
@@ -295,7 +346,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("baseline", help="write eval/baseline.json from the committed golden-set results")
     sub.add_parser("show", help="print the baseline and its thresholds")
+    sub.add_parser("exactness", help="compare dense search with brute-force cosine on the golden set")
+    ctx = sub.add_parser("contexts", help="check whether recorded generation contexts match current retrieval")
+    ctx.add_argument("files", nargs="+", help="results/generation/*.json")
     args = parser.parse_args(argv)
+    if args.command in ("exactness", "contexts"):
+        return _run_live(args)
     try:
         if args.command == "baseline":
             baseline = build_baseline()
@@ -316,6 +372,41 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 0
+
+
+def _run_live(args) -> int:
+    from pmrag.config import Settings
+    from pmrag.evaluate import RetrieverFactory, load_set
+    from pmrag.retrieval import CANDIDATES
+
+    settings = Settings.from_env()
+    factory = RetrieverFactory(settings)
+    if args.command == "exactness":
+        from pmrag.index import make_embeddings
+
+        questions = load_set("golden", final=False)
+        lines, meta = exactness_report(factory.dense().store, make_embeddings(settings), questions, CANDIDATES)
+        print(f"collection metadata: {meta}")
+        print(f"{len(lines)} of {len(questions)} golden questions miss a true top-{CANDIDATES} chunk")
+        for line in lines:
+            print(f"  {line}")
+        return 1 if lines else 0
+
+    from pmrag.corpus import load_corpus
+
+    docs = load_corpus(settings.data_dir, PROJECT_ROOT)
+    failed = 0
+    for name in args.files:
+        path = Path(name)
+        result = json.loads(path.read_text())
+        questions = load_set(result["set"], final=True)
+        selected = select_contexts(result, factory(result["method"]), docs, questions)
+        diffs = context_diffs(result["questions"], selected)
+        failed += bool(diffs)
+        print(f"{path.name}: {len(diffs)} of {len(result['questions'])} questions would get a different context")
+        for line in diffs:
+            print(f"  {line}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

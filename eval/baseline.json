@@ -14,7 +14,7 @@
       "dense": {
         "recall@4": 0.3542,
         "hit@4": 0.5,
-        "mrr": 0.2865
+        "mrr": 0.2887
       },
       "bm25": {
         "recall@4": 0.375,
@@ -32,9 +32,9 @@
         "mrr": 0.3494
       },
       "rerank": {
-        "recall@4": 0.4271,
-        "hit@4": 0.6667,
-        "mrr": 0.3675
+        "recall@4": 0.4479,
+        "hit@4": 0.7083,
+        "mrr": 0.4092
       },
       "hybrid-rerank": {
         "recall@4": 0.4479,
@@ -61,9 +61,9 @@
         "method": "dense",
         "k": 4,
         "context": "sections",
-        "faithfulness_mean": 0.792,
-        "correctness_mean": 0.4334,
-        "negative_correct_refusals": 5,
+        "faithfulness_mean": 0.803,
+        "correctness_mean": 0.4347,
+        "negative_correct_refusals": 6,
         "answerable_false_refusals": 1,
         "invalid_citations": 2
       },

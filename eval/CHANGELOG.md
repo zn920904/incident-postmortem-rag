@@ -19,3 +19,15 @@ disagreements: reports/label_audit_result.md.
 The holdout set was evaluated once, after all design choices were fixed on the golden set
 (commit b1ec29b): all six retrieval methods and generation in both context modes. It must not
 be used for further tuning. Results: reports/compare_holdout.md and results/*/holdout_*.json.
+
+## Exact dense search (index fix, re-measured)
+
+Chroma's default HNSW settings (search_ef=10) made dense search approximate: on the golden set
+8 of 30 questions missed at least one true top-20 chunk (11 chunks in all), and results could
+differ between index builds. The index now uses search_ef=200 and construction_ef=200, and dense
+search matches brute-force cosine on all 30 questions; a CI gate checks this on every run.
+Golden retrieval was re-measured: dense MRR 0.286 -> 0.289 and rerank Recall@4 0.427 -> 0.448;
+the other methods were unchanged. Of the four generation results only golden_dense had a question
+whose context changed (G-27), so that run was repeated in full and the other three were kept.
+The holdout retrieval comparison was re-run once on the fixed index because the system under
+test changed; no setting was chosen from it.
