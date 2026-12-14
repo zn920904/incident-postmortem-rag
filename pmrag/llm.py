@@ -42,6 +42,7 @@ class OllamaLLM:
     num_ctx: int = 4096
     num_predict: int = 512
     seed: int = 42
+    timeout: float | None = None  # seconds per request; None waits indefinitely (batch evaluation)
     _clients: dict = field(default_factory=dict, repr=False)
 
     def _client(self, json_mode: bool):
@@ -56,6 +57,7 @@ class OllamaLLM:
                 num_ctx=self.num_ctx,
                 num_predict=self.num_predict,
                 format="json" if json_mode else None,
+                client_kwargs={"timeout": self.timeout},
             )
         return self._clients[json_mode]
 

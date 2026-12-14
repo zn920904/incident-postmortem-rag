@@ -7,7 +7,7 @@ ifeq ($(UNAME_S),Linux)
 TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
 endif
 
-.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents holdout-retrieval holdout-generation baseline gate ci
+.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents holdout-retrieval holdout-generation baseline gate ci thresholds serve up down logs smoke probe calibrate thresholds-service
 
 install:  ## Install torch, then pinned runtime and dev dependencies
 	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
@@ -76,3 +76,30 @@ ci:  ## What CI runs, in order (hygiene --ci: no local git config on the runner)
 	$(PYTHON) -m pytest -m "not llm and not gate"
 	$(PYTHON) -m pmrag.index
 	$(PYTHON) -m pytest -m gate -v -rP
+
+thresholds:  ## Derive eval/alert_thresholds.json from the golden run of the served configuration
+	$(PYTHON) -m pmrag.monitor thresholds
+
+serve:  ## Run the API locally on :8080 (uses chroma_db/ and .env; Ollama must be running)
+	$(PYTHON) -m uvicorn pmrag.api:app --host 127.0.0.1 --port 8080
+
+up:  ## Build and start the API and Chroma containers in the background
+	docker compose up -d --build
+
+down:  ## Stop the containers (the Chroma volume is kept)
+	docker compose down
+
+logs:  ## Follow the API container's JSON logs
+	docker compose logs -f app
+
+smoke:  ## Health, readiness, one answerable and one unanswerable question, metrics, auth check
+	$(PYTHON) scripts/api_smoke.py
+
+probe:  ## Retrieval latency inside the running service (POST /search), back to back and with gaps
+	$(PYTHON) scripts/latency_probe.py
+
+calibrate:  ## Send the 30 golden questions through the running Docker service; writes results/service/calibration_docker.json
+	$(PYTHON) scripts/calibrate_service.py --env docker
+
+thresholds-service:  ## Alert thresholds from the Docker calibration run (the deployment compared with itself)
+	$(PYTHON) -m pmrag.monitor thresholds --from results/service/calibration_docker.json

@@ -36,9 +36,19 @@ COLLECTION_METADATA = {"hnsw:space": "cosine", "hnsw:search_ef": 200, "hnsw:cons
 BATCH_SIZE = 64
 
 
+def configure_torch(settings: Settings) -> int:
+    """Apply TORCH_THREADS process-wide (embedding and cross-encoder models); returns it."""
+    import torch
+
+    torch.set_num_threads(settings.torch_threads)
+    return torch.get_num_threads()
+
+
 def make_embeddings(settings: Settings) -> Embeddings:
     """Sentence-transformers model, normalised so cosine similarity is a dot product."""
     from langchain_community.embeddings import HuggingFaceEmbeddings
+
+    configure_torch(settings)
 
     return HuggingFaceEmbeddings(
         model_name=settings.embedding_model,

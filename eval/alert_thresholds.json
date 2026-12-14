@@ -1,0 +1,67 @@
+{
+  "source": "results/service/calibration_docker.json",
+  "method": "dense",
+  "context": "incidents",
+  "gen_model": "llama3.2",
+  "prompt_version": "fe8f4ff35030",
+  "window": 20,
+  "min_requests": 10,
+  "rules": {
+    "error_rate": {
+      "kind": "rate",
+      "baseline": 0.0,
+      "baseline_events": "0/30",
+      "threshold": 0.0,
+      "what": "requests that failed (retriever or LLM unavailable)"
+    },
+    "empty_retrieval_rate": {
+      "kind": "rate",
+      "baseline": 0.0,
+      "baseline_events": "0/30",
+      "threshold": 0.0,
+      "what": "requests where retrieval returned no chunks"
+    },
+    "refusal_rate": {
+      "kind": "rate",
+      "baseline": 0.2,
+      "baseline_events": "6/30",
+      "threshold": 0.4683,
+      "what": "answers that were the refusal sentence"
+    },
+    "no_citation_rate": {
+      "kind": "rate",
+      "baseline": 0.0833,
+      "baseline_events": "2/24",
+      "threshold": 0.2687,
+      "what": "non-refused answers without any citation"
+    },
+    "invalid_citation_rate": {
+      "kind": "rate",
+      "baseline": 0.0833,
+      "baseline_events": "2/24",
+      "threshold": 0.2687,
+      "what": "non-refused answers citing a section not in their context"
+    },
+    "low_top_score": {
+      "kind": "median_below",
+      "baseline": 0.6136,
+      "threshold": 0.4708,
+      "what": "median top retrieval score below the p5 of answerable golden questions"
+    },
+    "retrieval_latency": {
+      "kind": "p95_above",
+      "field": "retrieval_ms",
+      "baseline": 92.7,
+      "baseline_source": "results/service/calibration_docker.json",
+      "threshold": 278.1,
+      "what": "retrieval p95 above 3.0x the baseline p95"
+    },
+    "generation_latency": {
+      "kind": "p95_above",
+      "field": "generation_ms",
+      "baseline": 43858.2,
+      "threshold": 87716.4,
+      "what": "generation p95 above 2.0x the baseline p95"
+    }
+  }
+}

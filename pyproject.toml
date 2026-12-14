@@ -11,6 +11,8 @@ addopts = "-ra -m \"not llm and not gate\""
 filterwarnings = [
     # chromadb 0.5 uses a pydantic attribute deprecated in pydantic 2.11; harmless here
     "ignore:Accessing the 'model_fields' attribute:DeprecationWarning",
+    # starlette's TestClient uses an anyio alias deprecated in anyio 4.x; harmless here
+    "ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning",
 ]
 markers = [
     "slow: loads ML models or builds an index (still runs in CI, no LLM calls)",

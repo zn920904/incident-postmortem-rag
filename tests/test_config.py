@@ -50,3 +50,25 @@ def test_settings_are_immutable():
     s = Settings.from_env({})
     with pytest.raises(AttributeError):
         s.top_k = 10  # type: ignore[misc]
+
+
+def test_served_configuration_defaults_and_overrides():
+    d = Settings.from_env({})
+    assert (d.retrieval_method, d.context_mode, d.llm_timeout_s) == ("dense", "incidents", 180)
+    s = Settings.from_env({"CONTEXT_MODE": "sections", "RETRIEVAL_METHOD": "rerank", "LLM_TIMEOUT_S": "30"})
+    assert (s.retrieval_method, s.context_mode, s.llm_timeout_s) == ("rerank", "sections", 30)
+
+
+def test_rejects_unknown_context_mode():
+    with pytest.raises(ValueError, match="CONTEXT_MODE"):
+        Settings.from_env({"CONTEXT_MODE": "documents"})
+
+
+def test_torch_threads_setting_is_applied():
+    from pmrag.index import configure_torch
+
+    assert Settings.from_env({}).torch_threads == 2
+    assert configure_torch(Settings.from_env({"TORCH_THREADS": "1"})) == 1
+    assert configure_torch(Settings.from_env({})) == 2
+    with pytest.raises(ValueError, match="TORCH_THREADS"):
+        Settings.from_env({"TORCH_THREADS": "0"})

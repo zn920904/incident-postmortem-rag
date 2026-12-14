@@ -149,6 +149,9 @@ class RetrieverFactory:
         if self._cross_encoder is None:
             from sentence_transformers import CrossEncoder
 
+            from pmrag.index import configure_torch
+
+            configure_torch(self.settings)
             self._cross_encoder = CrossEncoder(self.settings.rerank_model)
         return self._cross_encoder.predict(pairs, batch_size=32, show_progress_bar=False)
 

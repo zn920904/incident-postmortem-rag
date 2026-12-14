@@ -1,0 +1,41 @@
+# docker compose up -d --build
+# Two containers: the API and a Chroma server with a persistent volume. Ollama runs on the
+# host (it needs the host's CPU/GPU and already has the models pulled).
+name: pmrag
+
+services:
+  chroma:
+    image: chromadb/chroma:0.5.18   # same version as the Python client
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - chroma-data:/chroma/chroma
+    ports:
+      - "127.0.0.1:8001:8000"   # reachable from the host only, for inspection and fault injection
+
+  app:
+    build: .
+    depends_on:
+      - chroma
+    environment:
+      API_KEY: ${API_KEY:?set API_KEY in .env}
+      CHROMA_HOST: chroma
+      CHROMA_PORT: "8000"
+      OLLAMA_HOST: ${DOCKER_OLLAMA_HOST:-http://host.docker.internal:11434}
+      GEN_MODEL: llama3.2
+      RETRIEVAL_METHOD: dense
+      CONTEXT_MODE: incidents
+      LLM_TIMEOUT_S: "180"
+      TORCH_THREADS: "2"
+    volumes:
+      # thresholds are recalibrated on the deployment; mounted so a restart picks them up
+      - ./eval/alert_thresholds.json:/app/eval/alert_thresholds.json:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Linux hosts; Docker Desktop provides it already
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+volumes:
+  chroma-data:

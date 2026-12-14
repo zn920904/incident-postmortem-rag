@@ -1,0 +1,15 @@
+# Only requirements.txt, pmrag/, data/ and eval/ are copied into the image.
+.git
+.github
+.env
+.env.*
+chroma_db
+logs
+results
+reports
+tests
+scripts
+.cache
+.pytest_cache
+**/__pycache__
+*.zip
