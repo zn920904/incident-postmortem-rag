@@ -132,17 +132,23 @@ def read_text(path: Path) -> str | None:
         return None
 
 
-def check_identity() -> list[Finding]:
+def check_identity(ci: bool = False) -> list[Finding]:
+    """Local git config and the author and committer of every commit on every branch.
+
+    With ci=True (in GitHub Actions) the git config is skipped, since the runner has none,
+    and only the history of the commit being built is checked, so a bot branch elsewhere in
+    the repository cannot fail an unrelated build."""
     findings: list[Finding] = []
     if _git("rev-parse", "--git-dir").returncode != 0:
         return findings
-    name = _git("config", "user.name").stdout.strip()
-    email = _git("config", "user.email").stdout.strip()
-    if name != EXPECTED_NAME:
-        findings.append(Finding("git config", 0, "identity", f"user.name is {name!r}, expected {EXPECTED_NAME!r}"))
-    if email != EXPECTED_EMAIL:
-        findings.append(Finding("git config", 0, "identity", f"user.email is {email!r}, expected the noreply address"))
-    log = _git("log", "--all", "--format=%h%x09%an%x09%ae%x09%cn%x09%ce")
+    if not ci:
+        name = _git("config", "user.name").stdout.strip()
+        email = _git("config", "user.email").stdout.strip()
+        if name != EXPECTED_NAME:
+            findings.append(Finding("git config", 0, "identity", f"user.name is {name!r}, expected {EXPECTED_NAME!r}"))
+        if email != EXPECTED_EMAIL:
+            findings.append(Finding("git config", 0, "identity", f"user.email is {email!r}, expected the noreply address"))
+    log = _git("log", "HEAD" if ci else "--all", "--format=%h%x09%an%x09%ae%x09%cn%x09%ce")
     if log.returncode != 0:
         return findings  # no commits yet
     for row in log.stdout.splitlines():
@@ -152,7 +158,8 @@ def check_identity() -> list[Finding]:
     return findings
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
     findings: list[Finding] = []
     files = candidate_files()
     for rel in files:
@@ -162,7 +169,7 @@ def main() -> int:
         text = read_text(ROOT / rel)
         if text is not None:
             findings.extend(scan_text(rel, text))
-    findings.extend(check_identity())
+    findings.extend(check_identity(ci="--ci" in args))
 
     if findings:
         print(f"Hygiene check FAILED: {len(findings)} finding(s) in {len(files)} file(s)")

@@ -7,14 +7,14 @@ ifeq ($(UNAME_S),Linux)
 TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
 endif
 
-.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents holdout-retrieval holdout-generation
+.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents holdout-retrieval holdout-generation baseline gate ci
 
 install:  ## Install torch, then pinned runtime and dev dependencies
 	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
 	$(PYTHON) -m pip install -r requirements-dev.txt
 
-test:  ## Run the test suite (no LLM calls)
-	$(PYTHON) -m pytest -m "not llm"
+test:  ## Run the test suite (no LLM calls, no regression gates)
+	$(PYTHON) -m pytest -m "not llm and not gate"
 
 hygiene:  ## Scan tracked files and commit authors for secrets, personal data and stray text
 	$(PYTHON) scripts/check_hygiene.py
@@ -64,3 +64,15 @@ holdout-retrieval:  ## ONE-TIME final check: all retrieval methods on the holdou
 holdout-generation:  ## ONE-TIME final check: generation on the holdout set with both context modes (calls Ollama)
 	$(PYTHON) -m pmrag.evaluate generation --method dense --set holdout --final
 	$(PYTHON) -m pmrag.evaluate generation --method dense --set holdout --final --context incidents
+
+baseline:  ## Write eval/baseline.json from the committed golden-set results (deliberate step, commit it)
+	$(PYTHON) -m pmrag.gates baseline
+
+gate:  ## Regression gates: live retrieval + replayed generation against eval/baseline.json (needs `make index`)
+	$(PYTHON) -m pytest -m gate -v
+
+ci:  ## What CI runs, in order (hygiene --ci: no local git config on the runner)
+	$(PYTHON) scripts/check_hygiene.py --ci
+	$(PYTHON) -m pytest -m "not llm and not gate"
+	$(PYTHON) -m pmrag.index
+	$(PYTHON) -m pytest -m gate -v

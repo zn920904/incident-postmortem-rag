@@ -1,0 +1,87 @@
+{
+  "note": "Written by `python -m pmrag.gates baseline` from the committed golden-set results. Update only together with new, reviewed results.",
+  "retrieval": {
+    "set": "golden",
+    "k": 4,
+    "config": {
+      "embedding_model": "all-MiniLM-L6-v2",
+      "chunk_size": 500,
+      "chunk_overlap": 50,
+      "with_header": true
+    },
+    "tolerance": 0.05,
+    "methods": {
+      "dense": {
+        "recall@4": 0.3542,
+        "hit@4": 0.5,
+        "mrr": 0.2865
+      },
+      "bm25": {
+        "recall@4": 0.375,
+        "hit@4": 0.5417,
+        "mrr": 0.305
+      },
+      "hybrid": {
+        "recall@4": 0.3229,
+        "hit@4": 0.4583,
+        "mrr": 0.3127
+      },
+      "hybrid-weighted": {
+        "recall@4": 0.3438,
+        "hit@4": 0.5417,
+        "mrr": 0.3494
+      },
+      "rerank": {
+        "recall@4": 0.4271,
+        "hit@4": 0.6667,
+        "mrr": 0.3675
+      },
+      "hybrid-rerank": {
+        "recall@4": 0.4479,
+        "hit@4": 0.7083,
+        "mrr": 0.4105
+      }
+    }
+  },
+  "generation": {
+    "tolerance": {
+      "faithfulness_mean": 0.05,
+      "correctness_mean": 0.05,
+      "negative_correct_refusals": 1,
+      "answerable_false_refusals": 1,
+      "invalid_citations": 3
+    },
+    "runs": {
+      "golden_dense": {
+        "gen_model": "llama3.2",
+        "judge_model": "qwen2.5:7b",
+        "prompt_version": "fe8f4ff35030",
+        "judge_prompt_version": "fb4bd3e17dec",
+        "verify_prompt_version": "5c738f28f7b0",
+        "method": "dense",
+        "k": 4,
+        "context": "sections",
+        "faithfulness_mean": 0.792,
+        "correctness_mean": 0.4334,
+        "negative_correct_refusals": 5,
+        "answerable_false_refusals": 1,
+        "invalid_citations": 2
+      },
+      "golden_dense_incidents": {
+        "gen_model": "llama3.2",
+        "judge_model": "qwen2.5:7b",
+        "prompt_version": "fe8f4ff35030",
+        "judge_prompt_version": "fb4bd3e17dec",
+        "verify_prompt_version": "5c738f28f7b0",
+        "method": "dense",
+        "k": 4,
+        "context": "incidents",
+        "faithfulness_mean": 0.8019,
+        "correctness_mean": 0.4929,
+        "negative_correct_refusals": 6,
+        "answerable_false_refusals": 0,
+        "invalid_citations": 10
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@ requires-python = ">=3.11,<3.12"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra -m \"not llm\""
+addopts = "-ra -m \"not llm and not gate\""
 filterwarnings = [
     # chromadb 0.5 uses a pydantic attribute deprecated in pydantic 2.11; harmless here
     "ignore:Accessing the 'model_fields' attribute:DeprecationWarning",
@@ -15,4 +15,5 @@ filterwarnings = [
 markers = [
     "slow: loads ML models or builds an index (still runs in CI, no LLM calls)",
     "llm: calls a local LLM through Ollama (never runs in CI)",
+    "gate: regression gate against eval/baseline.json; needs models and an index (make gate, CI)",
 ]
