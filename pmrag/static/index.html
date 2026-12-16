@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident post-mortem search</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Incident post-mortem search</h1>
+    <form id="key-form" class="key" autocomplete="off">
+      <label for="api-key">API key</label>
+      <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key, press Enter">
+      <span id="key-state" class="pill neutral">no key</span>
+      <span id="ready" class="pill neutral">checking</span>
+    </form>
+  </header>
+  <p class="hint">Paste only the value after API_KEY= in .env. The key stays in this tab's memory and is sent only to this service; reloading the page clears it.</p>
+
+  <form id="query">
+    <label for="question">Question</label>
+    <textarea id="question" rows="3" maxlength="2000" placeholder="Pods keep restarting with OOMKilled but the logs show no OutOfMemoryError. Have we seen this before?"></textarea>
+    <div class="controls">
+      <select id="service" aria-label="Service">
+        <option value="">All services</option>
+      </select>
+      <fieldset id="severity">
+        <legend>Severity</legend>
+        <label><input type="checkbox" value="SEV1"> SEV1</label>
+        <label><input type="checkbox" value="SEV2"> SEV2</label>
+        <label><input type="checkbox" value="SEV3"> SEV3</label>
+      </fieldset>
+      <span class="spacer"></span>
+      <button type="button" id="search-btn">Quick search</button>
+      <button type="submit" id="ask-btn" class="primary">Generate answer</button>
+    </div>
+  </form>
+
+  <section id="status" aria-live="polite"></section>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="answer-block" hidden>
+    <h2>Answer</h2>
+    <div id="answer" class="answer"></div>
+  </section>
+
+  <section id="results-block" hidden>
+    <h2 id="results-title"></h2>
+    <div id="results"></div>
+  </section>
+
+  <section id="context-block" hidden>
+    <h2 id="context-title"></h2>
+    <div id="context"></div>
+  </section>
+
+  <footer id="alerts">Alerts: enter the API key to load them.</footer>
+</main>
+</body>
+</html>

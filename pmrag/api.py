@@ -4,11 +4,14 @@
     docker compose up -d --build               # app + Chroma server; Ollama stays on the host
 
 Endpoints
+  GET  /         web page for on-call engineers (static files in pmrag/static/; no key to load
+                 it, the page sends the key the user types with every API call)
   GET  /health   liveness, no key needed (used by the Docker health check)
   GET  /ready    readiness: index non-empty and exact, Ollama reachable with the model pulled
   POST /ask      {"question": "..."} -> answer, citations, refusal flag, timings  (X-API-Key)
   POST /search   {"question": "..."} -> ranked sections and scores, no LLM; ~30 ms (X-API-Key)
   GET  /filters  services and severities a request may filter on               (X-API-Key)
+  GET  /sections/{section_id}  one section's text, e.g. PM-008%23root-cause    (X-API-Key)
 
 /ask and /search take optional "services" and "severity" lists (see pmrag.filters).
   GET  /metrics  request totals, sliding-window values and firing alerts      (X-API-Key)
@@ -26,9 +29,12 @@ import json
 import logging
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Callable
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from pmrag.config import PROJECT_ROOT, Settings
@@ -75,7 +81,29 @@ class SearchResponse(BaseModel):
     incidents_in_scope: int | None = None
 
 
+class SectionText(BaseModel):
+    section_id: str
+    doc_id: str
+    title: str
+    heading: str
+    text: str
+
+
 NO_MATCH = "No incidents match the selected filters."
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+# The page loads only its own script and stylesheet and talks only to this origin; model output
+# is inserted as text, and this policy is the second line of defence if that ever slips.
+PAGE_HEADERS = {
+    "Content-Security-Policy": ("default-src 'none'; script-src 'self'; style-src 'self'; "
+                                "connect-src 'self'; img-src 'self'; base-uri 'none'; "
+                                "form-action 'none'; frame-ancestors 'none'"),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    # Revalidate on every load (a 304 when unchanged), so a rebuilt image never runs with a
+    # stale app.js from the browser cache next to a new index.html.
+    "Cache-Control": "no-cache",
+}
 
 
 def resolve_filters(body: AskRequest, docs) -> tuple[object, frozenset[str] | None]:
@@ -231,6 +259,23 @@ def create_app(settings: Settings | None = None, pipeline=None, monitor: Monitor
 
     app = FastAPI(title="Incident post-mortem RAG", version="0.1.0", lifespan=lifespan)
 
+    @app.middleware("http")
+    async def page_headers(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path == "/" or request.url.path.startswith("/static/"):
+            response.headers.update(PAGE_HEADERS)
+        return response
+
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+    def page() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> Response:
+        return Response(status_code=204)  # browsers ask for it; answer instead of logging a 404
+
     def require_key(x_api_key: str | None = Header(default=None)) -> None:
         expected = state["settings"].api_key
         if not x_api_key or not hmac.compare_digest(x_api_key.encode(), expected.encode()):
@@ -328,6 +373,16 @@ def create_app(settings: Settings | None = None, pipeline=None, monitor: Monitor
         from pmrag.filters import catalog
 
         return catalog(state["pipeline"].docs)
+
+    @app.get("/sections/{section_id}", response_model=SectionText, dependencies=[Depends(require_key)])
+    def section_text(section_id: str) -> SectionText:
+        """The text behind a citation or a context entry, fetched when the page expands it."""
+        found = state["pipeline"].sections.get(section_id)
+        if found is None:
+            raise HTTPException(status_code=404, detail=f"unknown section {section_id!r}")
+        doc, section = found
+        return SectionText(section_id=section_id, doc_id=section_id.split("#")[0], title=doc.title,
+                           heading=section.heading, text=section.text)
 
     @app.get("/metrics", dependencies=[Depends(require_key)])
     def metrics() -> dict:

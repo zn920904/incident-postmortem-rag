@@ -31,6 +31,7 @@ class FakeRetriever:
 
 class FakeSection:
     heading = "Root cause"
+    text = "A retry without an idempotency key decremented stock twice."
 
 
 class FakeDoc:
@@ -237,3 +238,51 @@ def test_search_honours_filters_and_filters_endpoint_lists_values():
         assert c.get("/filters").status_code == 401
     assert FakeRetriever.last_doc_ids == frozenset({"PM-001"}) and s.json()["incidents_in_scope"] == 1
     assert values["services"]["checkout-api"] == 2 and values["severity"] == {"SEV1": 1, "SEV2": 1}
+
+
+# ---------------------------------------------------------------- web page
+
+def test_page_loads_without_a_key_and_carries_a_strict_policy():
+    c, _ = client()
+    with c:
+        r = c.get("/")
+        head = c.head("/")
+        js = c.get("/static/app.js")
+        health = c.get("/health")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    assert head.status_code == 200 and "content-security-policy" in head.headers  # curl -I works
+    assert "Incident post-mortem search" in r.text
+    csp = r.headers["content-security-policy"]
+    assert "script-src 'self'" in csp and "default-src 'none'" in csp and "'unsafe-inline'" not in csp
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert js.status_code == 200 and "content-security-policy" in js.headers
+    assert r.headers["cache-control"] == js.headers["cache-control"] == "no-cache"
+    assert "content-security-policy" not in health.headers  # API responses unchanged
+
+
+def test_section_text_needs_the_key_and_a_known_id():
+    c, _ = client()
+    with c:
+        assert c.get("/sections/PM-001%23root-cause").status_code == 401
+        r = c.get("/sections/PM-001%23root-cause", headers={"X-API-Key": KEY})
+        missing = c.get("/sections/PM-404%23summary", headers={"X-API-Key": KEY})
+    assert r.status_code == 200
+    assert r.json() == {"section_id": "PM-001#root-cause", "doc_id": "PM-001", "title": "Inventory double-decrement",
+                        "heading": "Root cause", "text": FakeSection.text}
+    assert missing.status_code == 404
+
+
+def test_page_never_renders_service_text_as_html_or_stores_the_key():
+    """Answers and section text are model output and document text: the page must insert them
+    as text. The key must stay in memory. The policy forbids inline script and style."""
+    import re
+
+    from pmrag.api import STATIC_DIR
+
+    js = (STATIC_DIR / "app.js").read_text()
+    for forbidden in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(",
+                      "localStorage", "sessionStorage", "document.cookie"):
+        assert forbidden not in js, forbidden
+    html = (STATIC_DIR / "index.html").read_text()
+    assert not re.search(r"<script(?![^>]*\bsrc=)", html)  # no inline scripts
+    assert not re.search(r"\son[a-z]+=", html) and " style=" not in html  # no inline handlers or styles
