@@ -145,9 +145,10 @@ class RAGPipeline:
             blocks.append(ContextBlock(sid, f"{doc.id}: {doc.title}", section.heading, section.text))
         return blocks
 
-    def answer(self, question: str) -> Answer:
+    def answer(self, question: str, doc_ids: frozenset[str] | None = None) -> Answer:
+        """doc_ids, when given, restricts retrieval to those incidents (see pmrag.filters)."""
         start = time.perf_counter()
-        hits = self.retriever.search(question, n=CANDIDATES)
+        hits = self.retriever.search(question, n=CANDIDATES, doc_ids=doc_ids)
         ranked = rank_sections(hits)
         retrieval_ms = (time.perf_counter() - start) * 1000
         context = self.context_for(self.select_sections(ranked))

@@ -1,0 +1,503 @@
+{
+  "set": "golden",
+  "filter_set": "eval/filter_set.yaml",
+  "k": 4,
+  "groups": {
+    "paged-service": {
+      "questions": {
+        "G-01": {
+          "filters": {
+            "services": [
+              "search-service"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 2
+        },
+        "G-02": {
+          "filters": {
+            "services": [
+              "ledger-service"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 4
+        },
+        "G-03": {
+          "filters": {
+            "services": [
+              "session-store"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 1
+        },
+        "G-04": {
+          "filters": {
+            "services": [
+              "catalog-api"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 1
+        },
+        "G-05": {
+          "filters": {
+            "services": [
+              "api-gateway"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 6
+        },
+        "G-06": {
+          "filters": {
+            "services": [
+              "auth-service"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 4
+        },
+        "G-07": {
+          "filters": {
+            "services": [
+              "search-service"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 2
+        },
+        "G-08": {
+          "filters": {
+            "services": [
+              "webhook-dispatcher"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 3
+        },
+        "G-09": {
+          "filters": {
+            "services": [
+              "orders-db"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 3
+        },
+        "G-10": {
+          "filters": {
+            "services": [
+              "api-gateway"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 6
+        },
+        "G-11": {
+          "filters": {
+            "services": [
+              "checkout-api"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 9
+        },
+        "G-12": {
+          "filters": {
+            "services": [
+              "auth-service"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 4
+        },
+        "G-13": {
+          "filters": {
+            "services": [
+              "coredns"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 1
+        },
+        "G-14": {
+          "filters": {
+            "services": [
+              "orders-db"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 3
+        }
+      },
+      "methods": {
+        "dense": {
+          "unfiltered": {
+            "recall@4": 0.2143,
+            "hit@4": 0.3571,
+            "top1_hits": 0,
+            "n": 14,
+            "mrr": 0.1863,
+            "latency_p50_ms": 45.85
+          },
+          "filtered": {
+            "recall@4": 0.25,
+            "hit@4": 0.4286,
+            "top1_hits": 0,
+            "n": 14,
+            "mrr": 0.217,
+            "latency_p50_ms": 47.44
+          },
+          "per_question": {
+            "G-01": {
+              "unfiltered": 5,
+              "filtered": 5,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-02": {
+              "unfiltered": 4,
+              "filtered": 4,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            },
+            "G-03": {
+              "unfiltered": null,
+              "filtered": 4,
+              "recall@4": [
+                0.0,
+                0.5
+              ]
+            },
+            "G-04": {
+              "unfiltered": null,
+              "filtered": 6,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-05": {
+              "unfiltered": 4,
+              "filtered": 4,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            },
+            "G-06": {
+              "unfiltered": null,
+              "filtered": null,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-07": {
+              "unfiltered": 5,
+              "filtered": 5,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-08": {
+              "unfiltered": 6,
+              "filtered": 6,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-09": {
+              "unfiltered": 5,
+              "filtered": 5,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-10": {
+              "unfiltered": 4,
+              "filtered": 4,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            },
+            "G-11": {
+              "unfiltered": 5,
+              "filtered": 5,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-12": {
+              "unfiltered": 17,
+              "filtered": 14,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-13": {
+              "unfiltered": 2,
+              "filtered": 2,
+              "recall@4": [
+                1.0,
+                1.0
+              ]
+            },
+            "G-14": {
+              "unfiltered": 3,
+              "filtered": 3,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            }
+          }
+        },
+        "rerank": {
+          "unfiltered": {
+            "recall@4": 0.3571,
+            "hit@4": 0.6429,
+            "top1_hits": 0,
+            "n": 14,
+            "mrr": 0.2425,
+            "latency_p50_ms": 162.01
+          },
+          "filtered": {
+            "recall@4": 0.3929,
+            "hit@4": 0.7143,
+            "top1_hits": 0,
+            "n": 14,
+            "mrr": 0.2691,
+            "latency_p50_ms": 160.06
+          },
+          "per_question": {
+            "G-01": {
+              "unfiltered": 3,
+              "filtered": 3,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            },
+            "G-02": {
+              "unfiltered": 4,
+              "filtered": 4,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            },
+            "G-03": {
+              "unfiltered": null,
+              "filtered": 4,
+              "recall@4": [
+                0.0,
+                0.5
+              ]
+            },
+            "G-04": {
+              "unfiltered": null,
+              "filtered": 7,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-05": {
+              "unfiltered": 3,
+              "filtered": 3,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            },
+            "G-06": {
+              "unfiltered": null,
+              "filtered": null,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-07": {
+              "unfiltered": 5,
+              "filtered": 5,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-08": {
+              "unfiltered": 3,
+              "filtered": 3,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            },
+            "G-09": {
+              "unfiltered": 2,
+              "filtered": 2,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            },
+            "G-10": {
+              "unfiltered": 4,
+              "filtered": 4,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            },
+            "G-11": {
+              "unfiltered": 4,
+              "filtered": 4,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            },
+            "G-12": {
+              "unfiltered": 3,
+              "filtered": 3,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            },
+            "G-13": {
+              "unfiltered": 2,
+              "filtered": 2,
+              "recall@4": [
+                1.0,
+                1.0
+              ]
+            },
+            "G-14": {
+              "unfiltered": 9,
+              "filtered": 11,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "history": {
+      "questions": {
+        "G-23": {
+          "filters": {
+            "services": [
+              "orders-db"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 3
+        },
+        "G-24": {
+          "filters": {
+            "services": [
+              "kafka"
+            ],
+            "severity": []
+          },
+          "incidents_in_scope": 2
+        }
+      },
+      "methods": {
+        "dense": {
+          "unfiltered": {
+            "recall@4": 0.25,
+            "hit@4": 0.5,
+            "top1_hits": 0,
+            "n": 2,
+            "mrr": 0.2292,
+            "latency_p50_ms": 41.46
+          },
+          "filtered": {
+            "recall@4": 0.25,
+            "hit@4": 0.5,
+            "top1_hits": 0,
+            "n": 2,
+            "mrr": 0.2381,
+            "latency_p50_ms": 42.4
+          },
+          "per_question": {
+            "G-23": {
+              "unfiltered": 8,
+              "filtered": 7,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            },
+            "G-24": {
+              "unfiltered": 3,
+              "filtered": 3,
+              "recall@4": [
+                0.5,
+                0.5
+              ]
+            }
+          }
+        },
+        "rerank": {
+          "unfiltered": {
+            "recall@4": 0.125,
+            "hit@4": 0.5,
+            "top1_hits": 0,
+            "n": 2,
+            "mrr": 0.35,
+            "latency_p50_ms": 143.2
+          },
+          "filtered": {
+            "recall@4": 0.125,
+            "hit@4": 0.5,
+            "top1_hits": 0,
+            "n": 2,
+            "mrr": 0.35,
+            "latency_p50_ms": 128.58
+          },
+          "per_question": {
+            "G-23": {
+              "unfiltered": 2,
+              "filtered": 2,
+              "recall@4": [
+                0.25,
+                0.25
+              ]
+            },
+            "G-24": {
+              "unfiltered": 5,
+              "filtered": 5,
+              "recall@4": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "config": {
+    "embedding_model": "all-MiniLM-L6-v2",
+    "torch_threads": 2
+  }
+}

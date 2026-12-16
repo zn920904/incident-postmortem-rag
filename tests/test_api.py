@@ -17,8 +17,12 @@ BLOCK = ContextBlock("PM-001#root-cause", "PM-001: Inventory", "Root cause", "te
 
 
 class FakeRetriever:
-    def search(self, question, n=20):
+    last_doc_ids = None
+
+    def search(self, question, n=20, doc_ids=None):
         from pmrag.retrieval import Hit
+
+        FakeRetriever.last_doc_ids = doc_ids
 
         return [Hit("PM-001#root-cause/0", "PM-001#root-cause", "PM-001", "t", 0.7),
                 Hit("PM-001#root-cause/1", "PM-001#root-cause", "PM-001", "t", 0.6),
@@ -32,16 +36,23 @@ class FakeSection:
 class FakeDoc:
     title = "Inventory double-decrement"
 
+    def __init__(self, services=("checkout-api",), severity="SEV2"):
+        self.services, self.severity = services, severity
+
 
 class FakePipeline:
     k = 4
     retriever = FakeRetriever()
     sections = {"PM-001#root-cause": (FakeDoc(), FakeSection()), "PM-002#summary": (FakeDoc(), FakeSection())}
+    docs = {"PM-001": FakeDoc(("checkout-api", "redis-cache"), "SEV2"),
+            "PM-002": FakeDoc(("orders-db", "checkout-api"), "SEV1")}
 
     def __init__(self, mode="answer"):
         self.mode = mode
+        self.last_doc_ids = "not called"
 
-    def answer(self, question):
+    def answer(self, question, doc_ids=None):
+        self.last_doc_ids = doc_ids
         if self.mode == "error":
             raise ConnectionError("ollama down")
         if self.mode == "empty":
@@ -54,8 +65,10 @@ def client(mode="answer", ready=lambda: {"index": {"ok": True}}, index_problem=N
     from pmrag.monitor import derive_thresholds
 
     mon = Monitor(derive_thresholds(baseline_result(), "synthetic"))
-    app = create_app(settings=SETTINGS, pipeline=FakePipeline(mode), monitor=mon, ready=ready,
+    pipe = FakePipeline(mode)
+    app = create_app(settings=SETTINGS, pipeline=pipe, monitor=mon, ready=ready,
                      index_problem=index_problem)
+    client.pipeline = pipe
     return TestClient(app), mon
 
 
@@ -152,15 +165,15 @@ def test_pinned_retriever_always_runs_on_the_same_thread():
         name = "dense"
         threads: set = set()
 
-        def search(self, query, n=20):
+        def search(self, query, n=20, doc_ids=None):
             self.threads.add(threading.get_ident())
-            return [query, n]
+            return [query, n, doc_ids]
 
     inner = Recorder()
     pinned = PinnedRetriever(inner)
     with ThreadPoolExecutor(max_workers=4) as pool:   # many request threads
         results = list(pool.map(lambda i: pinned.search(f"q{i}", n=5), range(20)))
-    assert results[3] == ["q3", 5] and pinned.name == "dense"
+    assert results[3] == ["q3", 5, None] and pinned.name == "dense"
     assert len(inner.threads) == 1
 
 
@@ -172,3 +185,55 @@ def test_index_built_with_another_model_is_refused_loudly():
     assert r.status_code == 503 and "other-model" in r.json()["detail"]
     assert s.status_code == 503
     assert "error_rate" in mon.active   # pages on the first request instead of after ten
+
+
+def post(c, path, **body):
+    return c.post(path, json={"question": "Why did checkout time out?", **body}, headers={"X-API-Key": KEY})
+
+
+def test_filters_reach_the_pipeline_and_are_echoed():
+    c, mon = client()
+    with c:
+        r = post(c, "/ask", services=["orders-db"], severity=["SEV1"])
+    body = r.json()
+    assert r.status_code == 200
+    assert client.pipeline.last_doc_ids == frozenset({"PM-002"})
+    assert body["filters"] == {"services": ["orders-db"], "severity": ["SEV1"]} and body["incidents_in_scope"] == 1
+
+
+def test_no_filters_search_everything():
+    c, _ = client()
+    with c:
+        body = post(c, "/ask").json()
+    assert client.pipeline.last_doc_ids is None and body["filters"] is None and body["incidents_in_scope"] is None
+
+
+def test_unknown_filter_values_are_rejected():
+    c, mon = client()
+    with c:
+        r = post(c, "/ask", services=["checkout"])
+        s = post(c, "/search", severity=["P1"])
+    assert r.status_code == 422 and "unknown service 'checkout'" in r.json()["detail"]
+    assert s.status_code == 422
+    assert mon.totals["requests"] == 0
+
+
+def test_a_filter_matching_nothing_is_not_an_empty_index():
+    c, mon = client()
+    with c:
+        r = post(c, "/ask", services=["redis-cache"], severity=["SEV1"])
+    body = r.json()
+    assert r.status_code == 200 and body["refused"] and body["incidents_in_scope"] == 0
+    assert body["answer"] == "No incidents match the selected filters."
+    assert client.pipeline.last_doc_ids == "not called"
+    assert mon.totals["requests"] == 0 and "empty_retrieval_rate" not in mon.active
+
+
+def test_search_honours_filters_and_filters_endpoint_lists_values():
+    c, _ = client()
+    with c:
+        s = post(c, "/search", services=["redis-cache"])
+        values = c.get("/filters", headers={"X-API-Key": KEY}).json()
+        assert c.get("/filters").status_code == 401
+    assert FakeRetriever.last_doc_ids == frozenset({"PM-001"}) and s.json()["incidents_in_scope"] == 1
+    assert values["services"]["checkout-api"] == 2 and values["severity"] == {"SEV1": 1, "SEV2": 1}

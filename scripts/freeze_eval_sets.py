@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 EVAL = Path(__file__).resolve().parent.parent / "eval"
-FROZEN_FILES = ("golden_set.yaml", "holdout_set.yaml", "judge_calibration.yaml")
+FROZEN_FILES = ("golden_set.yaml", "holdout_set.yaml", "judge_calibration.yaml", "filter_set.yaml")
 
 
 def main() -> None:

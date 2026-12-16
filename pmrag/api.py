@@ -8,6 +8,9 @@ Endpoints
   GET  /ready    readiness: index non-empty and exact, Ollama reachable with the model pulled
   POST /ask      {"question": "..."} -> answer, citations, refusal flag, timings  (X-API-Key)
   POST /search   {"question": "..."} -> ranked sections and scores, no LLM; ~30 ms (X-API-Key)
+  GET  /filters  services and severities a request may filter on               (X-API-Key)
+
+/ask and /search take optional "services" and "severity" lists (see pmrag.filters).
   GET  /metrics  request totals, sliding-window values and firing alerts      (X-API-Key)
 
 The service refuses to start without API_KEY, and refuses to start when the alert
@@ -40,6 +43,8 @@ def log_event(event: dict) -> None:
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=2000)
+    services: list[str] | None = Field(default=None, max_length=20)
+    severity: list[str] | None = Field(default=None, max_length=3)
 
 
 class AskResponse(BaseModel):
@@ -52,6 +57,8 @@ class AskResponse(BaseModel):
     retrieval_ms: float
     generation_ms: float
     alerts_firing: list[str]
+    filters: dict | None = None
+    incidents_in_scope: int | None = None
 
 
 class SearchHit(BaseModel):
@@ -64,6 +71,22 @@ class SearchHit(BaseModel):
 class SearchResponse(BaseModel):
     sections: list[SearchHit]
     retrieval_ms: float
+    filters: dict | None = None
+    incidents_in_scope: int | None = None
+
+
+NO_MATCH = "No incidents match the selected filters."
+
+
+def resolve_filters(body: AskRequest, docs) -> tuple[object, frozenset[str] | None]:
+    """Validate the request's filters and turn them into incident ids (422 on unknown values)."""
+    from pmrag.filters import Filters, matching_doc_ids, validate
+
+    filters = Filters.of(body.services, body.severity)
+    problems = validate(filters, docs)
+    if problems:
+        raise HTTPException(status_code=422, detail="; ".join(problems))
+    return filters, matching_doc_ids(docs, filters)
 
 
 # ---------------------------------------------------------------- production wiring
@@ -85,8 +108,8 @@ class PinnedRetriever:
         self.name = inner.name
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="retrieval")
 
-    def search(self, query: str, n: int = 20):
-        return self._executor.submit(self.inner.search, query, n).result()
+    def search(self, query: str, n: int = 20, doc_ids: frozenset[str] | None = None):
+        return self._executor.submit(self.inner.search, query, n, doc_ids).result()
 
 def connect_chroma(settings: Settings, attempts: int = 30, delay_s: float = 2.0):
     """The Chroma container can take a few seconds to accept connections."""
@@ -220,9 +243,18 @@ def create_app(settings: Settings | None = None, pipeline=None, monitor: Monitor
             mon.record(Observation(ok=False))
             log_event({"event": "ask_refused_index", "question_sha": qhash})
             raise HTTPException(status_code=503, detail=f"index unusable: {state['index_problem']}")
+        filters, doc_ids = resolve_filters(body, state["pipeline"].docs)
+        scope = len(doc_ids) if doc_ids is not None else None
+        if doc_ids is not None and not doc_ids:
+            # The caller's filter excludes every incident: their choice, not an empty index,
+            # so it is answered plainly and kept out of the monitor's empty-retrieval rule.
+            log_event({"event": "ask_filter_no_match", "question_sha": qhash, "filters": filters.as_dict()})
+            return AskResponse(answer=NO_MATCH, refused=True, citations=[], invalid_citations=[],
+                               context_sections=[], top_score=None, retrieval_ms=0.0, generation_ms=0.0,
+                               alerts_firing=sorted(mon.active), filters=filters.as_dict(), incidents_in_scope=0)
         start = time.perf_counter()
         try:
-            ans = state["pipeline"].answer(body.question)
+            ans = state["pipeline"].answer(body.question, doc_ids=doc_ids)
         except Exception as exc:
             started = mon.record(Observation(ok=False))
             log_event({"event": "ask_failed", "question_sha": qhash, "error": type(exc).__name__,
@@ -238,13 +270,14 @@ def create_app(settings: Settings | None = None, pipeline=None, monitor: Monitor
                    "context_sections": len(ans.context), "citations": len(ans.citations),
                    "invalid_citations": len(ans.invalid_citations),
                    "retrieval_ms": round(ans.retrieval_ms, 1), "generation_ms": round(ans.generation_ms, 1),
-                   "alerts_started": started})
+                   "filtered": doc_ids is not None, "incidents_in_scope": scope, "alerts_started": started})
         return AskResponse(
             answer=ans.text, refused=ans.refused, citations=ans.citations,
             invalid_citations=ans.invalid_citations, context_sections=ans.context_ids,
             top_score=round(ans.top_score, 4) if ans.top_score is not None else None,
             retrieval_ms=round(ans.retrieval_ms, 1), generation_ms=round(ans.generation_ms, 1),
-            alerts_firing=sorted(mon.active))
+            alerts_firing=sorted(mon.active),
+            filters=None if filters.empty else filters.as_dict(), incidents_in_scope=scope)
 
     @app.post("/search", response_model=SearchResponse, dependencies=[Depends(require_key)])
     def search(body: AskRequest) -> SearchResponse:
@@ -255,9 +288,14 @@ def create_app(settings: Settings | None = None, pipeline=None, monitor: Monitor
         pipe = state["pipeline"]
         if state.get("index_problem"):
             raise HTTPException(status_code=503, detail=f"index unusable: {state['index_problem']}")
+        filters, doc_ids = resolve_filters(body, pipe.docs)
+        scope = len(doc_ids) if doc_ids is not None else None
+        echo = None if filters.empty else filters.as_dict()
+        if doc_ids is not None and not doc_ids:
+            return SearchResponse(sections=[], retrieval_ms=0.0, filters=echo, incidents_in_scope=0)
         start = time.perf_counter()
         try:
-            hits = pipe.retriever.search(body.question, n=CANDIDATES)
+            hits = pipe.retriever.search(body.question, n=CANDIDATES, doc_ids=doc_ids)
         except Exception as exc:
             log_event({"event": "search_failed", "error": type(exc).__name__})
             raise HTTPException(status_code=503, detail="retrieval backend unavailable") from exc
@@ -270,7 +308,13 @@ def create_app(settings: Settings | None = None, pipeline=None, monitor: Monitor
             doc, section = pipe.sections[sid]
             sections.append(SearchHit(section_id=sid, score=round(score, 4), title=doc.title, heading=section.heading))
         log_event({"event": "search", "retrieval_ms": round(ms, 1), "sections": len(sections)})
-        return SearchResponse(sections=sections, retrieval_ms=round(ms, 1))
+        return SearchResponse(sections=sections, retrieval_ms=round(ms, 1), filters=echo, incidents_in_scope=scope)
+
+    @app.get("/filters", dependencies=[Depends(require_key)])
+    def filter_values() -> dict:
+        from pmrag.filters import catalog
+
+        return catalog(state["pipeline"].docs)
 
     @app.get("/metrics", dependencies=[Depends(require_key)])
     def metrics() -> dict:

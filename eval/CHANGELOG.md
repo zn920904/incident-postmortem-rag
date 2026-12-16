@@ -31,3 +31,10 @@ the other methods were unchanged. Of the four generation results only golden_den
 whose context changed (G-27), so that run was repeated in full and the other three were kept.
 The holdout retrieval comparison was re-run once on the fixed index because the system under
 test changed; no setting was chosen from it.
+
+## Filter set added (metadata-filter evaluation)
+
+eval/filter_set.yaml adds a filter to 16 golden questions, by a fixed rule written before any
+filtered run: the 14 debugging questions filter by the first service listed for their relevant
+incident (the service an on-call engineer is paged for), and the two history questions by the
+service they name. Golden questions and labels are unchanged. Frozen in eval/frozen.json.

@@ -34,7 +34,7 @@ class FixedRetriever:
     def __init__(self, section_ids: list[str]):
         self.section_ids = section_ids
 
-    def search(self, query: str, n: int = 20) -> list[Hit]:
+    def search(self, query: str, n: int = 20, doc_ids=None) -> list[Hit]:
         return [Hit(f"{s}/0", s, s.split("#")[0], "", 0.9 - i / 100) for i, s in enumerate(self.section_ids)]
 
 

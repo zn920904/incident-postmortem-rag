@@ -82,3 +82,22 @@ def test_eval_sets_match_frozen_fingerprints():
     for name, expected in frozen.items():
         actual = hashlib.sha256((EVAL / name).read_bytes()).hexdigest()
         assert actual == expected, f"{name} changed; update eval/frozen.json and eval/CHANGELOG.md"
+
+
+def test_filter_set_follows_its_rule(docs):
+    """paged-service: the first service listed for the question's relevant incident;
+    every filtered question exists in the golden set with its labels unchanged."""
+    from pmrag.filter_eval import load_filter_set
+    from pmrag.golden import load_questions
+
+    golden = {q.id: q for q in load_questions(EVAL / "golden_set.yaml")}
+    by_id = {d.id: d for d in docs}
+    known = {s for d in docs for s in d.services}
+    entries = load_filter_set()
+    assert [e["id"] for e in entries if e["group"] == "paged-service"] == [f"G-{i:02d}" for i in range(1, 15)]
+    for e in entries:
+        q = golden[e["id"]]
+        assert q.answerable and set(e["filters"].services) <= known
+        if e["group"] == "paged-service":
+            incident = by_id[q.relevant_sections[0].split("#")[0]]
+            assert e["filters"].services == (incident.services[0],), e["id"]

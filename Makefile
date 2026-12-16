@@ -7,7 +7,7 @@ ifeq ($(UNAME_S),Linux)
 TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
 endif
 
-.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents holdout-retrieval holdout-generation baseline gate ci thresholds serve up down logs smoke probe calibrate thresholds-service faults
+.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents holdout-retrieval holdout-generation baseline gate ci thresholds serve up down logs smoke probe calibrate thresholds-service faults eval-filters
 
 install:  ## Install torch, then pinned runtime and dev dependencies
 	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
@@ -106,3 +106,6 @@ thresholds-service:  ## Alert thresholds from the Docker calibration run (the de
 
 faults:  ## Fault injection on the Docker deployment: control run + 5 faults (~30 min); writes reports/fault_injection.md
 	$(PYTHON) scripts/fault_inject.py
+
+eval-filters:  ## Retrieval with and without the metadata filters in eval/filter_set.yaml (no LLM, a few minutes)
+	$(PYTHON) -m pmrag.evaluate filters

@@ -1,0 +1,63 @@
+# Filters for the metadata-filter evaluation (python -m pmrag.evaluate filters).
+#
+# Written and frozen before any filtered run. Questions and relevant sections are the
+# golden set's, unchanged; only a filter is added, by a fixed rule:
+#
+#   paged-service  the 14 debugging questions (G-01..G-14). An on-call engineer knows which
+#                  service paged them; that service is taken as the first service listed in
+#                  the front matter of the question's relevant incident.
+#   history        the history questions name a system; the filter is that service name.
+#                  G-23 asks about "the orders database": one of its relevant incidents lists
+#                  orders-db-replica, not orders-db, so an exact-name filter drops it.
+#
+# tests/test_eval_sets.py checks the paged-service rule against the corpus.
+
+questions:
+  - id: G-01
+    group: paged-service
+    services: [search-service]
+  - id: G-02
+    group: paged-service
+    services: [ledger-service]
+  - id: G-03
+    group: paged-service
+    services: [session-store]
+  - id: G-04
+    group: paged-service
+    services: [catalog-api]
+  - id: G-05
+    group: paged-service
+    services: [api-gateway]
+  - id: G-06
+    group: paged-service
+    services: [auth-service]
+  - id: G-07
+    group: paged-service
+    services: [search-service]
+  - id: G-08
+    group: paged-service
+    services: [webhook-dispatcher]
+  - id: G-09
+    group: paged-service
+    services: [orders-db]
+  - id: G-10
+    group: paged-service
+    services: [api-gateway]
+  - id: G-11
+    group: paged-service
+    services: [checkout-api]
+  - id: G-12
+    group: paged-service
+    services: [auth-service]
+  - id: G-13
+    group: paged-service
+    services: [coredns]
+  - id: G-14
+    group: paged-service
+    services: [orders-db]
+  - id: G-23
+    group: history
+    services: [orders-db]
+  - id: G-24
+    group: history
+    services: [kafka]

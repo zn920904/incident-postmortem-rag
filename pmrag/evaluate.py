@@ -458,9 +458,17 @@ def main(argv: Sequence[str] | None = None, retriever_factory: Callable[[str, Se
     c.add_argument("--final", action="store_true", help="required to evaluate the holdout set")
     c.add_argument("--k", type=int, default=None)
     c.add_argument("--repeats", type=int, default=3)
+    f = sub.add_parser("filters", help="retrieval with and without the filters in eval/filter_set.yaml")
+    f.add_argument("--methods", default="dense,rerank")
+    f.add_argument("--k", type=int, default=None)
+    f.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args(argv)
 
     settings = Settings.from_env()
+    if args.command == "filters":
+        from pmrag import filter_eval
+
+        return filter_eval.main(args, settings)
     if args.command == "generation":
         return run_generation(args, settings)
     if args.command == "judge-calibration":

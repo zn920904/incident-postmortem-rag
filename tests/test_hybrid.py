@@ -67,7 +67,7 @@ class ListRetriever:
     def __init__(self, name, hits):
         self.name, self.hits = name, hits
 
-    def search(self, query, n=20):
+    def search(self, query, n=20, doc_ids=None):
         return self.hits[:n]
 
 

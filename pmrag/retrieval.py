@@ -41,7 +41,7 @@ class Hit:
 class Retriever(Protocol):
     name: str
 
-    def search(self, query: str, n: int = CANDIDATES) -> list[Hit]:
+    def search(self, query: str, n: int = CANDIDATES, doc_ids: frozenset[str] | None = None) -> list[Hit]:
         """Return up to n chunk hits, best first."""
         ...
 
@@ -73,8 +73,11 @@ class DenseRetriever:
     def __init__(self, store) -> None:
         self.store = store
 
-    def search(self, query: str, n: int = CANDIDATES) -> list[Hit]:
-        results = self.store.similarity_search_with_relevance_scores(query, k=n)
+    def search(self, query: str, n: int = CANDIDATES, doc_ids: frozenset[str] | None = None) -> list[Hit]:
+        if doc_ids is not None and not doc_ids:
+            return []
+        where = {"doc_id": {"$in": sorted(doc_ids)}} if doc_ids is not None else None
+        results = self.store.similarity_search_with_relevance_scores(query, k=n, filter=where)
         return [_hit_from(doc, score) for doc, score in results]
 
 
@@ -121,9 +124,10 @@ class BM25Retriever:
         self.chunks = list(chunks)
         self.bm25 = BM25Okapi([tokenize(c.text) for c in self.chunks])
 
-    def search(self, query: str, n: int = CANDIDATES) -> list[Hit]:
+    def search(self, query: str, n: int = CANDIDATES, doc_ids: frozenset[str] | None = None) -> list[Hit]:
         scores = self.bm25.get_scores(tokenize(query))
-        order = sorted(range(len(scores)), key=lambda i: (-scores[i], i))[:n]
+        allowed = [i for i in range(len(scores)) if doc_ids is None or self.chunks[i].doc_id in doc_ids]
+        order = sorted(allowed, key=lambda i: (-scores[i], i))[:n]
         return [
             Hit(self.chunks[i].chunk_id, self.chunks[i].section_id, self.chunks[i].doc_id,
                 self.chunks[i].text, float(scores[i]))
@@ -174,9 +178,9 @@ class HybridRetriever:
         self.dense, self.sparse, self.mode, self.alpha = dense, sparse, mode, alpha
         self.name = "hybrid" if mode == "rrf" else "hybrid-weighted"
 
-    def search(self, query: str, n: int = CANDIDATES) -> list[Hit]:
-        dense = self.dense.search(query, n=FUSION_POOL)
-        sparse = self.sparse.search(query, n=FUSION_POOL)
+    def search(self, query: str, n: int = CANDIDATES, doc_ids: frozenset[str] | None = None) -> list[Hit]:
+        dense = self.dense.search(query, n=FUSION_POOL, doc_ids=doc_ids)
+        sparse = self.sparse.search(query, n=FUSION_POOL, doc_ids=doc_ids)
         fused = rrf_fuse([dense, sparse]) if self.mode == "rrf" else weighted_fuse(dense, sparse, self.alpha)
         return fused[:n]
 
@@ -198,8 +202,8 @@ class RerankRetriever:
         self.base, self.score_pairs, self.pool = base, score_pairs, pool
         self.name = "rerank" if base.name == "dense" else f"{base.name}-rerank"
 
-    def search(self, query: str, n: int = CANDIDATES) -> list[Hit]:
-        candidates = self.base.search(query, n=self.pool)
+    def search(self, query: str, n: int = CANDIDATES, doc_ids: frozenset[str] | None = None) -> list[Hit]:
+        candidates = self.base.search(query, n=self.pool, doc_ids=doc_ids)
         if not candidates:
             return []
         scores = self.score_pairs([(query, h.text) for h in candidates])

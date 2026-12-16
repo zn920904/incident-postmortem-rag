@@ -34,7 +34,7 @@ class StubRetriever:
         self.rankings = rankings
         self.calls = 0
 
-    def search(self, query: str, n: int = 20) -> list[Hit]:
+    def search(self, query: str, n: int = 20, doc_ids=None) -> list[Hit]:
         self.calls += 1
         return [Hit(f"{s}/0", s, s.split("#")[0], "", 1.0 - i / 100) for i, s in enumerate(self.rankings[query])]
 
