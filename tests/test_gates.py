@@ -181,3 +181,34 @@ def test_exactness_report_is_clean_with_exact_settings(hashing_store, docs):
     lines, meta = gates.exactness_report(hashing_store, HashingEmbeddings(), questions, n=20)
     assert lines == [], lines
     assert meta["hnsw:search_ef"] == 200
+
+
+def test_index_records_its_embedding_model(hashing_store):
+    from pmrag.config import Settings
+    from pmrag.index import embedding_mismatch
+
+    assert hashing_store._collection.metadata["embedding_model"] == Settings.from_env({}).embedding_model
+    assert embedding_mismatch(hashing_store, Settings.from_env({})) is None
+    other = Settings.from_env({"EMBEDDING_MODEL": "sentence-transformers/paraphrase-MiniLM-L3-v2"})
+    assert "paraphrase-MiniLM-L3-v2" in embedding_mismatch(hashing_store, other)
+
+
+def test_opening_an_index_keeps_the_model_it_was_built_with():
+    """The check relies on Chroma keeping a collection's creation metadata when it is
+    opened again with different metadata; if a Chroma upgrade changes that, this fails."""
+    import uuid
+
+    import chromadb
+
+    from pmrag.config import Settings
+    from pmrag.index import embedding_mismatch, open_store
+    from tests.conftest import HashingEmbeddings
+
+    client = chromadb.EphemeralClient()
+    name = f"keep-{uuid.uuid4().hex[:8]}"
+    built = Settings.from_env({"CHROMA_COLLECTION": name, "EMBEDDING_MODEL": "model-a"})
+    open_store(built, HashingEmbeddings(), client)
+    served = Settings.from_env({"CHROMA_COLLECTION": name, "EMBEDDING_MODEL": "model-b"})
+    reopened = open_store(served, HashingEmbeddings(), client)
+    assert reopened._collection.metadata["embedding_model"] == "model-a"
+    assert "model-a" in embedding_mismatch(reopened, served)

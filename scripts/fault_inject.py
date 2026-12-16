@@ -1,7 +1,8 @@
 """Fault injection against the Docker Compose deployment.
 
     python scripts/fault_inject.py                 # control run + all five faults (~30 min)
-    python scripts/fault_inject.py --only empty_index
+    python scripts/fault_inject.py --only empty_index --tag rerun   # writes *_rerun files
+    python scripts/fault_inject.py --restore      # only rebuild the known-good state
 
 For each scenario: restart the app (fresh monitor window), inject the fault, send the same
 12 golden questions (10 answerable, 2 unanswerable) through POST /ask, read /metrics after
@@ -251,7 +252,9 @@ def run_scenario(name: str, questions, headers) -> dict:
             wrong = Settings.from_env({"CHROMA_HOST": "127.0.0.1", "CHROMA_PORT": str(CHROMA_PORT),
                                        "EMBEDDING_MODEL": WRONG_MODEL})
             build_index(chunk_corpus(load_corpus(wrong.data_dir, PROJECT_ROOT)), wrong, make_embeddings(wrong))
-            fresh_app()   # the service starts on the existing, wrongly embedded index
+            # The service starts on the existing, wrongly embedded index. Wait only for liveness:
+            # since the embedding-model check, /ready reports this index as unusable.
+            fresh_app(ready=False)
         else:
             fresh_app()
             if name == "vector_db_down":
@@ -273,7 +276,14 @@ def run_scenario(name: str, questions, headers) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", choices=SCENARIOS, action="append")
+    parser.add_argument("--tag", help="suffix for the output files, so a partial rerun keeps the full results")
+    parser.add_argument("--restore", action="store_true",
+                        help="only restore the known-good state (re-index at startup) and exit")
     args = parser.parse_args()
+    if args.restore:
+        restore()
+        print("restored: Chroma up, collection rebuilt by the app at startup, default configuration")
+        return 0
     try:
         from dotenv import load_dotenv
 
@@ -285,10 +295,11 @@ def main() -> int:
     questions = [by_id[i] for i in QUESTION_IDS]
     results = [run_scenario(name, questions, headers) for name in (args.only or SCENARIOS)]
 
-    out = ROOT / "results" / "faults" / "fault_injection.json"
+    stem = f"fault_injection_{args.tag}" if args.tag else "fault_injection"
+    out = ROOT / "results" / "faults" / f"{stem}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(results, indent=2) + "\n")
-    report = ROOT / "reports" / "fault_injection.md"
+    report = ROOT / "reports" / f"{stem}.md"
     report.write_text(render_report(results))
     print("\n" + render_report(results))
     print(f"written to {out.relative_to(ROOT)} and {report.relative_to(ROOT)}")

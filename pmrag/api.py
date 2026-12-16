@@ -144,6 +144,8 @@ def readiness(settings: Settings, store) -> dict:
         count = store._collection.count()
         checks["index"] = {"ok": count > 0, "vectors": count}
         checks["exact_search"] = {"ok": meta.get("hnsw:search_ef", 0) >= 100, "search_ef": meta.get("hnsw:search_ef")}
+        checks["embedding_model"] = {"ok": meta.get("embedding_model") == settings.embedding_model,
+                                     "index": meta.get("embedding_model"), "service": settings.embedding_model}
     except Exception as exc:
         checks["index"] = {"ok": False, "error": type(exc).__name__}
     try:
@@ -159,7 +161,7 @@ def readiness(settings: Settings, store) -> dict:
 # ---------------------------------------------------------------- app
 
 def create_app(settings: Settings | None = None, pipeline=None, monitor: Monitor | None = None,
-               ready: Callable[[], dict] | None = None) -> FastAPI:
+               ready: Callable[[], dict] | None = None, index_problem: str | None = None) -> FastAPI:
     """Production: create_app() builds everything at startup from the environment.
     Tests pass a fake pipeline, a monitor and a readiness function instead."""
     state: dict = {}
@@ -176,11 +178,17 @@ def create_app(settings: Settings | None = None, pipeline=None, monitor: Monitor
             thresholds = load_thresholds()
             check_served_config(thresholds, s)
             mon = Monitor(thresholds, log=log_event)
-        pipe, ready_fn = pipeline, ready
+        pipe, ready_fn, problem = pipeline, ready, index_problem
         if pipe is None:
+            from pmrag.index import embedding_mismatch
+
             pipe, store = build_pipeline(s)
             ready_fn = ready_fn or (lambda: readiness(s, store))
-        state.update(settings=s, pipeline=pipe, monitor=mon, ready=ready_fn or (lambda: {}))
+            problem = embedding_mismatch(store, s)
+            if problem:
+                log_event({"event": "index_unusable", "reason": problem})
+        state.update(settings=s, pipeline=pipe, monitor=mon, ready=ready_fn or (lambda: {}),
+                     index_problem=problem)
         log_event({"event": "started", "method": s.retrieval_method, "context": s.context_mode,
                    "gen_model": s.gen_model})
         yield
@@ -207,6 +215,11 @@ def create_app(settings: Settings | None = None, pipeline=None, monitor: Monitor
     def ask(body: AskRequest, request: Request) -> AskResponse:
         mon: Monitor = state["monitor"]
         qhash = hashlib.sha256(body.question.encode()).hexdigest()[:12]
+        if state.get("index_problem"):
+            # Refuse loudly rather than answer from unrelated chunks.
+            mon.record(Observation(ok=False))
+            log_event({"event": "ask_refused_index", "question_sha": qhash})
+            raise HTTPException(status_code=503, detail=f"index unusable: {state['index_problem']}")
         start = time.perf_counter()
         try:
             ans = state["pipeline"].answer(body.question)
@@ -240,6 +253,8 @@ def create_app(settings: Settings | None = None, pipeline=None, monitor: Monitor
         from pmrag.retrieval import CANDIDATES
 
         pipe = state["pipeline"]
+        if state.get("index_problem"):
+            raise HTTPException(status_code=503, detail=f"index unusable: {state['index_problem']}")
         start = time.perf_counter()
         try:
             hits = pipe.retriever.search(body.question, n=CANDIDATES)

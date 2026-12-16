@@ -50,11 +50,12 @@ class FakePipeline:
                       ["PM-001#root-cause"], ["PM-001#root-cause"], 30.0, 20000.0, 0.62)
 
 
-def client(mode="answer", ready=lambda: {"index": {"ok": True}}):
+def client(mode="answer", ready=lambda: {"index": {"ok": True}}, index_problem=None):
     from pmrag.monitor import derive_thresholds
 
     mon = Monitor(derive_thresholds(baseline_result(), "synthetic"))
-    app = create_app(settings=SETTINGS, pipeline=FakePipeline(mode), monitor=mon, ready=ready)
+    app = create_app(settings=SETTINGS, pipeline=FakePipeline(mode), monitor=mon, ready=ready,
+                     index_problem=index_problem)
     return TestClient(app), mon
 
 
@@ -161,3 +162,13 @@ def test_pinned_retriever_always_runs_on_the_same_thread():
         results = list(pool.map(lambda i: pinned.search(f"q{i}", n=5), range(20)))
     assert results[3] == ["q3", 5] and pinned.name == "dense"
     assert len(inner.threads) == 1
+
+
+def test_index_built_with_another_model_is_refused_loudly():
+    c, mon = client(index_problem="the index was built with 'other-model'")
+    with c:
+        r = ask(c)
+        s = c.post("/search", json={"question": "Why did checkout time out?"}, headers={"X-API-Key": KEY})
+    assert r.status_code == 503 and "other-model" in r.json()["detail"]
+    assert s.status_code == 503
+    assert "error_rate" in mon.active   # pages on the first request instead of after ten

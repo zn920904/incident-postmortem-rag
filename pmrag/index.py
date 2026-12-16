@@ -63,13 +63,33 @@ def make_client(settings: Settings) -> chromadb.ClientAPI:
     return chromadb.PersistentClient(path=str(settings.chroma_dir))
 
 
+def collection_metadata(settings: Settings) -> dict:
+    """Search settings plus the embedding model the vectors were made with. Chroma keeps the
+    metadata a collection was created with, so the model name stays the one that built it."""
+    return {**COLLECTION_METADATA, "embedding_model": settings.embedding_model}
+
+
 def open_store(settings: Settings, embeddings: Embeddings, client: chromadb.ClientAPI | None = None) -> Chroma:
     return Chroma(
         client=client or make_client(settings),
         collection_name=settings.collection,
         embedding_function=embeddings,
-        collection_metadata=COLLECTION_METADATA,
+        collection_metadata=collection_metadata(settings),
     )
+
+
+def embedding_mismatch(store: Chroma, settings: Settings) -> str | None:
+    """Why this index must not be queried with this service's embedding model, or None.
+
+    Vectors from another model with the same dimension raise no error: every query returns
+    unrelated chunks with low scores and the service still answers. Fault injection showed
+    exactly that failure staying silent, caught only by the low-score alert after ten requests."""
+    built_with = (store._collection.metadata or {}).get("embedding_model")
+    if built_with is None:
+        return "the index records no embedding model; rebuild it (make index) to record one"
+    if built_with != settings.embedding_model:
+        return f"the index was built with {built_with!r} but the service embeds queries with {settings.embedding_model!r}"
+    return None
 
 
 def build_index(chunks: list[Chunk], settings: Settings, embeddings: Embeddings,
