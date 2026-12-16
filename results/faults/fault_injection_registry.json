@@ -1,0 +1,199 @@
+[
+  {
+    "scenario": "wrong_embedding",
+    "requests": 12,
+    "http_statuses": [
+      503
+    ],
+    "ready_status": 503,
+    "silent": false,
+    "answerable_refused": 0,
+    "answerable_ok": 0,
+    "median_top_score": null,
+    "alerts_first_fired_at_request": {
+      "error_rate": 1
+    },
+    "rows": [
+      {
+        "n": 1,
+        "id": "G-01",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 2,
+        "id": "G-02",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 3,
+        "id": "G-03",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 4,
+        "id": "G-04",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 5,
+        "id": "G-05",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 6,
+        "id": "G-06",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 7,
+        "id": "G-07",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 8,
+        "id": "G-08",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 9,
+        "id": "G-09",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 10,
+        "id": "G-10",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 11,
+        "id": "G-25",
+        "answerable": false,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 12,
+        "id": "G-26",
+        "answerable": false,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      }
+    ]
+  }
+]

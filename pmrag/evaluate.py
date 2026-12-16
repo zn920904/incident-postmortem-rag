@@ -118,31 +118,41 @@ class RetrieverFactory:
     """Builds retrievers by name, sharing the expensive parts (vector store, BM25 index,
     cross-encoder) between methods within one run."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, require_frozen: bool = True) -> None:
+        """require_frozen: refuse an index that is not the frozen evaluation corpus
+        (eval/corpus.json). Evaluations and gates keep it; the served pipeline does not."""
         self.settings = settings
+        self.require_frozen = require_frozen
         self._dense = None
         self._bm25 = None
         self._cross_encoder = None
 
     def dense(self):
         if self._dense is None:
-            from pmrag.index import make_embeddings, open_store
+            from pmrag.index import make_client, make_embeddings, open_store
+            from pmrag.ingest import frozen_corpus_problem
             from pmrag.retrieval import DenseRetriever
 
-            store = open_store(self.settings, make_embeddings(self.settings))
+            client = make_client(self.settings)
+            store = open_store(self.settings, make_embeddings(self.settings), client)
             if store._collection.count() == 0:
                 raise SystemExit("The index is empty; run `python -m pmrag.index` first.")
+            problem = frozen_corpus_problem(store, client, self.settings) if self.require_frozen else None
+            if problem:
+                raise SystemExit(f"Refusing to evaluate: {problem}.")
             self._dense = DenseRetriever(store)
         return self._dense
 
     def bm25(self):
+        """BM25 over the chunks stored in the index, so keyword search covers exactly the
+        incidents dense search covers, ingested ones included."""
         if self._bm25 is None:
-            from pmrag.chunking import chunk_corpus
-            from pmrag.corpus import load_corpus
-            from pmrag.retrieval import BM25Retriever, IndexedChunk
+            from pmrag.ingest import load_indexed
+            from pmrag.retrieval import BM25Retriever
 
-            chunks = chunk_corpus(load_corpus(self.settings.data_dir, PROJECT_ROOT))
-            self._bm25 = BM25Retriever([IndexedChunk(c.chunk_id, c.section_id, c.doc_id, c.text) for c in chunks])
+            store = self.dense().store
+            _, chunks = load_indexed(store, store._client, self.settings)
+            self._bm25 = BM25Retriever(chunks)
         return self._bm25
 
     def score_pairs(self, pairs):

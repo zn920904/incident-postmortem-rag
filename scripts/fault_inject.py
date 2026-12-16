@@ -82,7 +82,8 @@ def chroma_client():
 
 
 def restore() -> None:
-    """Known-good state: Chroma up, collection rebuilt by the app at startup, default config."""
+    """Known-good state: Chroma up, index rebuilt from data/postmortems by the app at startup
+    (ingested incidents are gone), default config."""
     compose("start", "chroma")
     for _ in range(30):  # Chroma needs a few seconds after a restart
         try:
@@ -93,11 +94,12 @@ def restore() -> None:
             time.sleep(2)
     else:
         raise RuntimeError("Chroma did not come back")
-    try:
-        client.delete_collection("postmortems")
-    except Exception as exc:
-        if "does not exist" not in str(exc).lower():
-            raise  # never continue on a possibly broken index
+    for name in ("postmortems", "postmortems-docs"):  # chunks and document registry
+        try:
+            client.delete_collection(name)
+        except Exception as exc:
+            if "does not exist" not in str(exc).lower():
+                raise  # never continue on a possibly broken index
     compose("up", "-d", "--force-recreate", "app")
     if not wait_for("/ready"):
         raise RuntimeError("service did not become ready after restore")
@@ -244,14 +246,13 @@ def run_scenario(name: str, questions, headers) -> dict:
             proxy = SlowProxy(SLOW_DELAY_S).__enter__()
             fresh_app(ollama_host=f"http://host.docker.internal:{PROXY_PORT}")
         elif name == "wrong_embedding":
-            from pmrag.chunking import chunk_corpus
-            from pmrag.config import PROJECT_ROOT, Settings
-            from pmrag.corpus import load_corpus
-            from pmrag.index import build_index, make_embeddings
+            from pmrag.config import Settings
+            from pmrag.index import make_client, make_embeddings
+            from pmrag.ingest import rebuild
 
             wrong = Settings.from_env({"CHROMA_HOST": "127.0.0.1", "CHROMA_PORT": str(CHROMA_PORT),
                                        "EMBEDDING_MODEL": WRONG_MODEL})
-            build_index(chunk_corpus(load_corpus(wrong.data_dir, PROJECT_ROOT)), wrong, make_embeddings(wrong))
+            rebuild([wrong.data_dir], wrong, make_embeddings(wrong), make_client(wrong))
             # The service starts on the existing, wrongly embedded index. Wait only for liveness:
             # since the embedding-model check, /ready reports this index as unusable.
             fresh_app(ready=False)

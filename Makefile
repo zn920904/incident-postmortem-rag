@@ -7,7 +7,7 @@ ifeq ($(UNAME_S),Linux)
 TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
 endif
 
-.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents holdout-retrieval holdout-generation baseline gate ci thresholds serve up down logs smoke probe calibrate thresholds-service faults eval-filters
+.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents holdout-retrieval holdout-generation baseline gate ci thresholds serve up down logs smoke probe calibrate thresholds-service faults eval-filters ingest ingest-prune ingest-verify
 
 install:  ## Install torch, then pinned runtime and dev dependencies
 	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
@@ -28,8 +28,21 @@ corpus:  ## Validate the post-mortem corpus and print statistics
 freeze:  ## Re-fingerprint the frozen evaluation sets (only for a deliberate, logged change)
 	$(PYTHON) scripts/freeze_eval_sets.py
 
-index:  ## Chunk the corpus, embed it and rebuild the local Chroma index
+index:  ## Chunk the corpus, embed it and rebuild the local Chroma index (the frozen evaluation corpus)
 	$(PYTHON) -m pmrag.index
+
+# Files or directories to ingest; e.g. make ingest INGEST_PATHS="data/postmortems examples/new_postmortems".
+# Against the Docker Chroma: CHROMA_HOST=127.0.0.1 CHROMA_PORT=8001 make ingest ..., then docker compose restart app.
+INGEST_PATHS ?= data/postmortems
+
+ingest:  ## Add new and changed incidents to the index without a rebuild; keeps incidents not in INGEST_PATHS
+	$(PYTHON) -m pmrag.ingest $(INGEST_PATHS)
+
+ingest-prune:  ## Like ingest, and also remove indexed incidents that are not in INGEST_PATHS
+	$(PYTHON) -m pmrag.ingest --prune $(INGEST_PATHS)
+
+ingest-verify:  ## Incremental ingestion vs full rebuild with the real models, in memory (writes reports/ingest_equivalence.md)
+	$(PYTHON) -m pmrag.ingest verify
 
 eval-retrieval:  ## Score dense retrieval on the golden set and write results/retrieval/golden_dense.json
 	$(PYTHON) -m pmrag.evaluate retrieval --method dense

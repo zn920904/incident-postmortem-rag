@@ -4,6 +4,8 @@ Nothing here runs at import time: models and database connections are created by
 functions below, so tests and the API decide when to pay that cost.
 
     python -m pmrag.index        # rebuild the local index from data/postmortems
+
+Adding or updating incidents without a rebuild: pmrag.ingest.
 """
 
 from __future__ import annotations
@@ -92,15 +94,8 @@ def embedding_mismatch(store: Chroma, settings: Settings) -> str | None:
     return None
 
 
-def build_index(chunks: list[Chunk], settings: Settings, embeddings: Embeddings,
-                client: chromadb.ClientAPI | None = None) -> Chroma:
-    """Drop and recreate the collection, then add every chunk with its stable ID."""
-    client = client or make_client(settings)
-    try:
-        client.delete_collection(settings.collection)
-    except Exception:  # collection does not exist yet; the error type differs by version
-        pass
-    store = open_store(settings, embeddings, client)
+def add_chunks(store: Chroma, chunks: list[Chunk]) -> None:
+    """Embed and add chunks under their stable IDs, in batches."""
     for start in range(0, len(chunks), BATCH_SIZE):
         batch = chunks[start:start + BATCH_SIZE]
         store.add_texts(
@@ -108,24 +103,39 @@ def build_index(chunks: list[Chunk], settings: Settings, embeddings: Embeddings,
             metadatas=[c.metadata for c in batch],
             ids=[c.chunk_id for c in batch],
         )
+
+
+def build_index(chunks: list[Chunk], settings: Settings, embeddings: Embeddings,
+                client: chromadb.ClientAPI | None = None) -> Chroma:
+    """Drop and recreate the chunk collection only (no document registry). Tests use it for
+    stores that the service never opens; `make index` goes through pmrag.ingest.rebuild."""
+    client = client or make_client(settings)
+    try:
+        client.delete_collection(settings.collection)
+    except Exception:  # collection does not exist yet; the error type differs by version
+        pass
+    store = open_store(settings, embeddings, client)
+    add_chunks(store, chunks)
     return store
 
 
 def main() -> int:
+    from pmrag.ingest import frozen_corpus, rebuild
+
     settings = Settings.from_env()
     docs = load_corpus(settings.data_dir, PROJECT_ROOT)
     config = ChunkConfig()
     chunks = chunk_corpus(docs, config)
-    start = time.perf_counter()
-    store = build_index(chunks, settings, make_embeddings(settings))
-    count = store._collection.count()
+    report = rebuild([settings.data_dir], settings, make_embeddings(settings), make_client(settings))
     where = f"{settings.chroma_host}:{settings.chroma_port}" if settings.chroma_host else "chroma_db/"
+    frozen = "yes" if report.fingerprint == frozen_corpus()["fingerprint"] else "no"
     print(f"documents   {len(docs)}")
     print(f"chunks      {len(chunks)} (chunk_size={config.chunk_size}, overlap={config.chunk_overlap})")
-    print(f"indexed     {count} vectors in collection '{settings.collection}' at {where}")
+    print(f"indexed     {report.vectors} vectors in collection '{settings.collection}' at {where}")
     print(f"model       {settings.embedding_model}")
-    print(f"took        {time.perf_counter() - start:.1f}s")
-    return 0 if count == len(chunks) else 1
+    print(f"frozen evaluation corpus: {frozen}")
+    print(f"took        {report.seconds:.1f}s")
+    return 0 if report.vectors == len(chunks) else 1
 
 
 if __name__ == "__main__":

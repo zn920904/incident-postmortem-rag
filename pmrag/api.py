@@ -127,26 +127,33 @@ def connect_chroma(settings: Settings, attempts: int = 30, delay_s: float = 2.0)
 
 
 def build_pipeline(settings: Settings):
-    """Open (or, if empty, build) the index, then assemble the served RAG pipeline."""
-    from pmrag.chunking import chunk_corpus
-    from pmrag.corpus import load_corpus
+    """Open the index (building it from DATA_DIR when it is empty or predates the document
+    registry), then assemble the served RAG pipeline from what the index holds: incidents
+    added later with `python -m pmrag.ingest` are served after a restart, without a new image.
+
+    Returns (pipeline, store, problem); problem says why the index must not be served."""
     from pmrag.evaluate import RetrieverFactory
-    from pmrag.index import build_index, make_embeddings, open_store
+    from pmrag.index import make_embeddings, open_store
+    from pmrag.ingest import consistency_problem, load_indexed, open_registry, rebuild
     from pmrag.llm import OllamaLLM
     from pmrag.pipeline import RAGPipeline
-    from pmrag.retrieval import DenseRetriever
+    from pmrag.retrieval import BM25Retriever, DenseRetriever
 
-    docs = load_corpus(settings.data_dir, PROJECT_ROOT)
     client = connect_chroma(settings)
     embeddings = make_embeddings(settings)
     store = open_store(settings, embeddings, client)
-    if store._collection.count() == 0:
+    if store._collection.count() == 0 or open_registry(client, settings, create=False) is None:
         start = time.perf_counter()
-        store = build_index(chunk_corpus(docs), settings, embeddings, client)
-        log_event({"event": "index_built", "vectors": store._collection.count(),
+        report = rebuild([settings.data_dir], settings, embeddings, client)
+        store = open_store(settings, embeddings, client)
+        log_event({"event": "index_built", "vectors": report.vectors,
                    "seconds": round(time.perf_counter() - start, 1)})
-    factory = RetrieverFactory(settings)
+    problem = consistency_problem(store, client, settings)
+    docs, chunks = load_indexed(store, client, settings)
+    log_event({"event": "index_loaded", "incidents": len(docs), "chunks": len(chunks)})
+    factory = RetrieverFactory(settings, require_frozen=False)
     factory._dense = DenseRetriever(store)  # reuse the store opened above instead of a second client
+    factory._bm25 = BM25Retriever(chunks)
     retriever = PinnedRetriever(factory(settings.retrieval_method))
     # The first call into the embedding model is slow (seconds: lazy init and allocation);
     # pay it at startup instead of in the first user's request.
@@ -154,11 +161,13 @@ def build_pipeline(settings: Settings):
     retriever.search("warm-up query for the retrieval models")
     log_event({"event": "warmed_up", "ms": round((time.perf_counter() - start) * 1000, 1)})
     llm = OllamaLLM(model=settings.gen_model, base_url=settings.ollama_host, timeout=settings.llm_timeout_s)
-    return RAGPipeline(retriever, llm, docs, k=settings.top_k, context_mode=settings.context_mode), store
+    pipeline = RAGPipeline(retriever, llm, docs, k=settings.top_k, context_mode=settings.context_mode)
+    return pipeline, store, problem
 
 
-def readiness(settings: Settings, store) -> dict:
-    """Checks that do not change answers: index size and search settings, Ollama and its model."""
+def readiness(settings: Settings, store, registry_problem: str | None = None, incidents: int | None = None) -> dict:
+    """Checks that do not change answers: index size and search settings, the document
+    registry, Ollama and its model."""
     import httpx
 
     checks: dict[str, dict] = {}
@@ -166,6 +175,9 @@ def readiness(settings: Settings, store) -> dict:
         meta = store._collection.metadata or {}
         count = store._collection.count()
         checks["index"] = {"ok": count > 0, "vectors": count}
+        checks["registry"] = {"ok": registry_problem is None, "incidents": incidents}
+        if registry_problem:
+            checks["registry"]["error"] = registry_problem
         checks["exact_search"] = {"ok": meta.get("hnsw:search_ef", 0) >= 100, "search_ef": meta.get("hnsw:search_ef")}
         checks["embedding_model"] = {"ok": meta.get("embedding_model") == settings.embedding_model,
                                      "index": meta.get("embedding_model"), "service": settings.embedding_model}
@@ -205,9 +217,10 @@ def create_app(settings: Settings | None = None, pipeline=None, monitor: Monitor
         if pipe is None:
             from pmrag.index import embedding_mismatch
 
-            pipe, store = build_pipeline(s)
-            ready_fn = ready_fn or (lambda: readiness(s, store))
-            problem = embedding_mismatch(store, s)
+            pipe, store, registry_problem = build_pipeline(s)
+            incidents = len(pipe.docs)
+            ready_fn = ready_fn or (lambda: readiness(s, store, registry_problem, incidents))
+            problem = embedding_mismatch(store, s) or registry_problem
             if problem:
                 log_event({"event": "index_unusable", "reason": problem})
         state.update(settings=s, pipeline=pipe, monitor=mon, ready=ready_fn or (lambda: {}),

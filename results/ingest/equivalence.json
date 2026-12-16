@@ -1,0 +1,218 @@
+{
+  "meta": {
+    "embedding_model": "all-MiniLM-L6-v2",
+    "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "seconds": 56.8
+  },
+  "ok": true,
+  "steps": [
+    {
+      "step": "full rebuild",
+      "counts": {
+        "added": 30,
+        "changed": 0,
+        "unchanged": 0,
+        "missing": 0,
+        "pruned": 0
+      },
+      "expected": {
+        "added": 30
+      },
+      "ok": true,
+      "chunks_added": 223,
+      "chunks_deleted": 0,
+      "vectors": 223,
+      "seconds": 7.66
+    },
+    {
+      "step": "first half",
+      "counts": {
+        "added": 15,
+        "changed": 0,
+        "unchanged": 0,
+        "missing": 0,
+        "pruned": 0
+      },
+      "expected": {
+        "added": 15
+      },
+      "ok": true,
+      "chunks_added": 117,
+      "chunks_deleted": 0,
+      "vectors": 117,
+      "seconds": 1.1
+    },
+    {
+      "step": "all incidents",
+      "counts": {
+        "added": 15,
+        "changed": 0,
+        "unchanged": 15,
+        "missing": 0,
+        "pruned": 0
+      },
+      "expected": {
+        "added": 15,
+        "unchanged": 15
+      },
+      "ok": true,
+      "chunks_added": 106,
+      "chunks_deleted": 0,
+      "vectors": 223,
+      "seconds": 1.08
+    },
+    {
+      "step": "same files again",
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "unchanged": 30,
+        "missing": 0,
+        "pruned": 0
+      },
+      "expected": {
+        "added": 0,
+        "changed": 0,
+        "unchanged": 30
+      },
+      "ok": true,
+      "chunks_added": 0,
+      "chunks_deleted": 0,
+      "vectors": 223,
+      "seconds": 0.01
+    },
+    {
+      "step": "PM-005 edited",
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "unchanged": 29,
+        "missing": 0,
+        "pruned": 0
+      },
+      "expected": {
+        "changed": 1
+      },
+      "ok": true,
+      "chunks_added": 8,
+      "chunks_deleted": 8,
+      "vectors": 223,
+      "seconds": 0.09
+    },
+    {
+      "step": "PM-005 restored",
+      "counts": {
+        "added": 0,
+        "changed": 1,
+        "unchanged": 29,
+        "missing": 0,
+        "pruned": 0
+      },
+      "expected": {
+        "changed": 1
+      },
+      "ok": true,
+      "chunks_added": 8,
+      "chunks_deleted": 8,
+      "vectors": 223,
+      "seconds": 0.09
+    },
+    {
+      "step": "examples added",
+      "counts": {
+        "added": 2,
+        "changed": 0,
+        "unchanged": 30,
+        "missing": 0,
+        "pruned": 0
+      },
+      "expected": {
+        "added": 2
+      },
+      "ok": true,
+      "chunks_added": 18,
+      "chunks_deleted": 0,
+      "vectors": 241,
+      "seconds": 0.55
+    },
+    {
+      "step": "examples kept without --prune",
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "unchanged": 30,
+        "missing": 2,
+        "pruned": 0
+      },
+      "expected": {
+        "missing": 2,
+        "pruned": 0
+      },
+      "ok": true,
+      "chunks_added": 0,
+      "chunks_deleted": 0,
+      "vectors": 241,
+      "seconds": 0.01
+    },
+    {
+      "step": "examples pruned",
+      "counts": {
+        "added": 0,
+        "changed": 0,
+        "unchanged": 30,
+        "missing": 2,
+        "pruned": 2
+      },
+      "expected": {
+        "missing": 2,
+        "pruned": 2
+      },
+      "ok": true,
+      "chunks_added": 0,
+      "chunks_deleted": 18,
+      "vectors": 223,
+      "seconds": 0.04
+    }
+  ],
+  "index": {
+    "chunks": 223,
+    "same_chunk_ids": true,
+    "same_texts": true,
+    "same_metadata": true,
+    "max_vector_diff": 0.0,
+    "same_registry": true,
+    "frozen_fingerprint": true
+  },
+  "retrieval": {
+    "dense": {
+      "questions": 30,
+      "different_rankings": [],
+      "max_score_diff": 0.0
+    },
+    "bm25": {
+      "questions": 30,
+      "different_rankings": [],
+      "max_score_diff": 0.0
+    },
+    "hybrid": {
+      "questions": 30,
+      "different_rankings": [],
+      "max_score_diff": 0.0
+    },
+    "hybrid-weighted": {
+      "questions": 30,
+      "different_rankings": [],
+      "max_score_diff": 0.0
+    },
+    "rerank": {
+      "questions": 30,
+      "different_rankings": [],
+      "max_score_diff": 0.0
+    },
+    "hybrid-rerank": {
+      "questions": 30,
+      "different_rankings": [],
+      "max_score_diff": 0.0
+    }
+  }
+}

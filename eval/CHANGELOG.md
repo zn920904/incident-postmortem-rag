@@ -38,3 +38,10 @@ eval/filter_set.yaml adds a filter to 16 golden questions, by a fixed rule writt
 filtered run: the 14 debugging questions filter by the first service listed for their relevant
 incident (the service an on-call engineer is paged for), and the two history questions by the
 service they name. Golden questions and labels are unchanged. Frozen in eval/frozen.json.
+
+## Frozen corpus fingerprint (incremental ingestion)
+
+No evaluation set changed. eval/corpus.json now records the SHA-256 of each of the 30 incidents in
+data/postmortems that the sets are labelled against (written by `make freeze`). Incidents can be
+added to an index with `python -m pmrag.ingest`; evaluations and regression gates refuse any index
+whose incidents differ from this record, so an ingested incident cannot shift a committed number.
