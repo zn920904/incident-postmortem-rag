@@ -7,7 +7,7 @@ ifeq ($(UNAME_S),Linux)
 TORCH_INDEX := --index-url https://download.pytorch.org/whl/cpu
 endif
 
-.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents holdout-retrieval holdout-generation baseline gate ci thresholds serve up down logs smoke probe calibrate thresholds-service
+.PHONY: install test hygiene check-env corpus freeze index eval-retrieval judge-calibration eval-generation smoke-generation compare diagnose judge-audit-sheet judge-audit-score eval-generation-incidents holdout-retrieval holdout-generation baseline gate ci thresholds serve up down logs smoke probe calibrate thresholds-service faults
 
 install:  ## Install torch, then pinned runtime and dev dependencies
 	$(PYTHON) -m pip install torch==2.2.2 $(TORCH_INDEX)
@@ -103,3 +103,6 @@ calibrate:  ## Send the 30 golden questions through the running Docker service; 
 
 thresholds-service:  ## Alert thresholds from the Docker calibration run (the deployment compared with itself)
 	$(PYTHON) -m pmrag.monitor thresholds --from results/service/calibration_docker.json
+
+faults:  ## Fault injection on the Docker deployment: control run + 5 faults (~30 min); writes reports/fault_injection.md
+	$(PYTHON) scripts/fault_inject.py

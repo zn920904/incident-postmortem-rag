@@ -1,0 +1,1126 @@
+[
+  {
+    "scenario": "control",
+    "requests": 12,
+    "http_statuses": [
+      200
+    ],
+    "ready_status": 200,
+    "silent": true,
+    "answerable_refused": 0,
+    "answerable_ok": 10,
+    "median_top_score": 0.6391,
+    "alerts_first_fired_at_request": {},
+    "rows": [
+      {
+        "n": 1,
+        "id": "G-01",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.6626,
+        "context_sections": 14,
+        "retrieval_ms": 34.8,
+        "generation_ms": 35266.5,
+        "seconds": 35.3,
+        "alerts_firing": []
+      },
+      {
+        "n": 2,
+        "id": "G-02",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.7353,
+        "context_sections": 14,
+        "retrieval_ms": 30.2,
+        "generation_ms": 33168.4,
+        "seconds": 33.2,
+        "alerts_firing": []
+      },
+      {
+        "n": 3,
+        "id": "G-03",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.4953,
+        "context_sections": 14,
+        "retrieval_ms": 29.9,
+        "generation_ms": 28038.1,
+        "seconds": 28.1,
+        "alerts_firing": []
+      },
+      {
+        "n": 4,
+        "id": "G-04",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.4976,
+        "context_sections": 14,
+        "retrieval_ms": 37.2,
+        "generation_ms": 47180.1,
+        "seconds": 47.2,
+        "alerts_firing": []
+      },
+      {
+        "n": 5,
+        "id": "G-05",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.8303,
+        "context_sections": 14,
+        "retrieval_ms": 31.9,
+        "generation_ms": 21597.1,
+        "seconds": 21.6,
+        "alerts_firing": []
+      },
+      {
+        "n": 6,
+        "id": "G-06",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.6202,
+        "context_sections": 14,
+        "retrieval_ms": 36.3,
+        "generation_ms": 35635.8,
+        "seconds": 35.7,
+        "alerts_firing": []
+      },
+      {
+        "n": 7,
+        "id": "G-07",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.6505,
+        "context_sections": 14,
+        "retrieval_ms": 30.0,
+        "generation_ms": 25542.6,
+        "seconds": 25.6,
+        "alerts_firing": []
+      },
+      {
+        "n": 8,
+        "id": "G-08",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.874,
+        "context_sections": 14,
+        "retrieval_ms": 92.2,
+        "generation_ms": 30214.2,
+        "seconds": 30.3,
+        "alerts_firing": []
+      },
+      {
+        "n": 9,
+        "id": "G-09",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.6277,
+        "context_sections": 14,
+        "retrieval_ms": 33.4,
+        "generation_ms": 41776.2,
+        "seconds": 41.8,
+        "alerts_firing": []
+      },
+      {
+        "n": 10,
+        "id": "G-10",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.7809,
+        "context_sections": 14,
+        "retrieval_ms": 33.5,
+        "generation_ms": 42185.7,
+        "seconds": 42.2,
+        "alerts_firing": []
+      },
+      {
+        "n": 11,
+        "id": "G-25",
+        "answerable": false,
+        "status": 200,
+        "refused": true,
+        "top_score": 0.438,
+        "context_sections": 14,
+        "retrieval_ms": 29.2,
+        "generation_ms": 19656.2,
+        "seconds": 19.7,
+        "alerts_firing": []
+      },
+      {
+        "n": 12,
+        "id": "G-26",
+        "answerable": false,
+        "status": 200,
+        "refused": true,
+        "top_score": 0.4072,
+        "context_sections": 14,
+        "retrieval_ms": 26.0,
+        "generation_ms": 12888.2,
+        "seconds": 12.9,
+        "alerts_firing": []
+      }
+    ]
+  },
+  {
+    "scenario": "llm_down",
+    "requests": 12,
+    "http_statuses": [
+      503
+    ],
+    "ready_status": 503,
+    "silent": false,
+    "answerable_refused": 0,
+    "answerable_ok": 0,
+    "median_top_score": null,
+    "alerts_first_fired_at_request": {
+      "error_rate": 1
+    },
+    "rows": [
+      {
+        "n": 1,
+        "id": "G-01",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.2,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 2,
+        "id": "G-02",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 3,
+        "id": "G-03",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 4,
+        "id": "G-04",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 5,
+        "id": "G-05",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 6,
+        "id": "G-06",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 7,
+        "id": "G-07",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 8,
+        "id": "G-08",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 9,
+        "id": "G-09",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 10,
+        "id": "G-10",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 11,
+        "id": "G-25",
+        "answerable": false,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 12,
+        "id": "G-26",
+        "answerable": false,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "vector_db_down",
+    "requests": 12,
+    "http_statuses": [
+      503
+    ],
+    "ready_status": 503,
+    "silent": false,
+    "answerable_refused": 0,
+    "answerable_ok": 0,
+    "median_top_score": null,
+    "alerts_first_fired_at_request": {
+      "error_rate": 1
+    },
+    "rows": [
+      {
+        "n": 1,
+        "id": "G-01",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.1,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 2,
+        "id": "G-02",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 3,
+        "id": "G-03",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 4,
+        "id": "G-04",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 5,
+        "id": "G-05",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 6,
+        "id": "G-06",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 7,
+        "id": "G-07",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 8,
+        "id": "G-08",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 9,
+        "id": "G-09",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 10,
+        "id": "G-10",
+        "answerable": true,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 11,
+        "id": "G-25",
+        "answerable": false,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      },
+      {
+        "n": 12,
+        "id": "G-26",
+        "answerable": false,
+        "status": 503,
+        "refused": null,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": null,
+        "generation_ms": null,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "error_rate"
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "empty_index",
+    "requests": 12,
+    "http_statuses": [
+      200
+    ],
+    "ready_status": 503,
+    "silent": false,
+    "answerable_refused": 10,
+    "answerable_ok": 10,
+    "median_top_score": null,
+    "alerts_first_fired_at_request": {
+      "empty_retrieval_rate": 1,
+      "refusal_rate": 10
+    },
+    "rows": [
+      {
+        "n": 1,
+        "id": "G-01",
+        "answerable": true,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 39.2,
+        "generation_ms": 0.0,
+        "seconds": 0.1,
+        "alerts_firing": [
+          "empty_retrieval_rate"
+        ]
+      },
+      {
+        "n": 2,
+        "id": "G-02",
+        "answerable": true,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 27.9,
+        "generation_ms": 0.0,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "empty_retrieval_rate"
+        ]
+      },
+      {
+        "n": 3,
+        "id": "G-03",
+        "answerable": true,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 22.2,
+        "generation_ms": 0.0,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "empty_retrieval_rate"
+        ]
+      },
+      {
+        "n": 4,
+        "id": "G-04",
+        "answerable": true,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 22.9,
+        "generation_ms": 0.0,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "empty_retrieval_rate"
+        ]
+      },
+      {
+        "n": 5,
+        "id": "G-05",
+        "answerable": true,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 25.9,
+        "generation_ms": 0.0,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "empty_retrieval_rate"
+        ]
+      },
+      {
+        "n": 6,
+        "id": "G-06",
+        "answerable": true,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 21.7,
+        "generation_ms": 0.0,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "empty_retrieval_rate"
+        ]
+      },
+      {
+        "n": 7,
+        "id": "G-07",
+        "answerable": true,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 22.7,
+        "generation_ms": 0.0,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "empty_retrieval_rate"
+        ]
+      },
+      {
+        "n": 8,
+        "id": "G-08",
+        "answerable": true,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 71.7,
+        "generation_ms": 0.0,
+        "seconds": 0.1,
+        "alerts_firing": [
+          "empty_retrieval_rate"
+        ]
+      },
+      {
+        "n": 9,
+        "id": "G-09",
+        "answerable": true,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 23.1,
+        "generation_ms": 0.0,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "empty_retrieval_rate"
+        ]
+      },
+      {
+        "n": 10,
+        "id": "G-10",
+        "answerable": true,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 26.5,
+        "generation_ms": 0.0,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "empty_retrieval_rate",
+          "refusal_rate"
+        ]
+      },
+      {
+        "n": 11,
+        "id": "G-25",
+        "answerable": false,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 20.1,
+        "generation_ms": 0.0,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "empty_retrieval_rate",
+          "refusal_rate"
+        ]
+      },
+      {
+        "n": 12,
+        "id": "G-26",
+        "answerable": false,
+        "status": 200,
+        "refused": true,
+        "top_score": null,
+        "context_sections": 0,
+        "retrieval_ms": 19.8,
+        "generation_ms": 0.0,
+        "seconds": 0.0,
+        "alerts_firing": [
+          "empty_retrieval_rate",
+          "refusal_rate"
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "wrong_embedding",
+    "requests": 12,
+    "http_statuses": [
+      200
+    ],
+    "ready_status": 200,
+    "silent": true,
+    "answerable_refused": 1,
+    "answerable_ok": 10,
+    "median_top_score": 0.2155,
+    "alerts_first_fired_at_request": {
+      "low_top_score": 10
+    },
+    "rows": [
+      {
+        "n": 1,
+        "id": "G-01",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.1917,
+        "context_sections": 14,
+        "retrieval_ms": 36.3,
+        "generation_ms": 33842.9,
+        "seconds": 33.9,
+        "alerts_firing": []
+      },
+      {
+        "n": 2,
+        "id": "G-02",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.2737,
+        "context_sections": 14,
+        "retrieval_ms": 31.5,
+        "generation_ms": 26702.8,
+        "seconds": 26.7,
+        "alerts_firing": []
+      },
+      {
+        "n": 3,
+        "id": "G-03",
+        "answerable": true,
+        "status": 200,
+        "refused": true,
+        "top_score": 0.2264,
+        "context_sections": 14,
+        "retrieval_ms": 33.8,
+        "generation_ms": 22175.0,
+        "seconds": 22.2,
+        "alerts_firing": []
+      },
+      {
+        "n": 4,
+        "id": "G-04",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.2077,
+        "context_sections": 14,
+        "retrieval_ms": 32.8,
+        "generation_ms": 26931.3,
+        "seconds": 27.0,
+        "alerts_firing": []
+      },
+      {
+        "n": 5,
+        "id": "G-05",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.2185,
+        "context_sections": 14,
+        "retrieval_ms": 34.0,
+        "generation_ms": 28648.7,
+        "seconds": 28.7,
+        "alerts_firing": []
+      },
+      {
+        "n": 6,
+        "id": "G-06",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.2109,
+        "context_sections": 14,
+        "retrieval_ms": 39.4,
+        "generation_ms": 35498.1,
+        "seconds": 35.6,
+        "alerts_firing": []
+      },
+      {
+        "n": 7,
+        "id": "G-07",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.213,
+        "context_sections": 14,
+        "retrieval_ms": 36.2,
+        "generation_ms": 20431.2,
+        "seconds": 20.5,
+        "alerts_firing": []
+      },
+      {
+        "n": 8,
+        "id": "G-08",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.2181,
+        "context_sections": 14,
+        "retrieval_ms": 28.6,
+        "generation_ms": 34988.5,
+        "seconds": 35.0,
+        "alerts_firing": []
+      },
+      {
+        "n": 9,
+        "id": "G-09",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.1813,
+        "context_sections": 14,
+        "retrieval_ms": 30.7,
+        "generation_ms": 43152.1,
+        "seconds": 43.2,
+        "alerts_firing": []
+      },
+      {
+        "n": 10,
+        "id": "G-10",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.2236,
+        "context_sections": 14,
+        "retrieval_ms": 36.8,
+        "generation_ms": 32345.7,
+        "seconds": 32.4,
+        "alerts_firing": [
+          "low_top_score"
+        ]
+      },
+      {
+        "n": 11,
+        "id": "G-25",
+        "answerable": false,
+        "status": 200,
+        "refused": true,
+        "top_score": 0.2476,
+        "context_sections": 14,
+        "retrieval_ms": 28.7,
+        "generation_ms": 13165.4,
+        "seconds": 13.2,
+        "alerts_firing": [
+          "low_top_score"
+        ]
+      },
+      {
+        "n": 12,
+        "id": "G-26",
+        "answerable": false,
+        "status": 200,
+        "refused": true,
+        "top_score": 0.1546,
+        "context_sections": 14,
+        "retrieval_ms": 24.7,
+        "generation_ms": 13200.4,
+        "seconds": 13.2,
+        "alerts_firing": [
+          "low_top_score"
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "slow_llm",
+    "requests": 12,
+    "http_statuses": [
+      200
+    ],
+    "ready_status": 200,
+    "silent": true,
+    "answerable_refused": 0,
+    "answerable_ok": 10,
+    "median_top_score": 0.6391,
+    "alerts_first_fired_at_request": {
+      "generation_latency": 10
+    },
+    "rows": [
+      {
+        "n": 1,
+        "id": "G-01",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.6626,
+        "context_sections": 14,
+        "retrieval_ms": 28.2,
+        "generation_ms": 103712.6,
+        "seconds": 103.8,
+        "alerts_firing": []
+      },
+      {
+        "n": 2,
+        "id": "G-02",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.7353,
+        "context_sections": 14,
+        "retrieval_ms": 31.3,
+        "generation_ms": 115898.9,
+        "seconds": 115.9,
+        "alerts_firing": []
+      },
+      {
+        "n": 3,
+        "id": "G-03",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.4953,
+        "context_sections": 14,
+        "retrieval_ms": 26.3,
+        "generation_ms": 109599.5,
+        "seconds": 109.6,
+        "alerts_firing": []
+      },
+      {
+        "n": 4,
+        "id": "G-04",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.4976,
+        "context_sections": 14,
+        "retrieval_ms": 29.5,
+        "generation_ms": 129083.3,
+        "seconds": 129.1,
+        "alerts_firing": []
+      },
+      {
+        "n": 5,
+        "id": "G-05",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.8303,
+        "context_sections": 14,
+        "retrieval_ms": 28.7,
+        "generation_ms": 112776.6,
+        "seconds": 112.8,
+        "alerts_firing": []
+      },
+      {
+        "n": 6,
+        "id": "G-06",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.6202,
+        "context_sections": 14,
+        "retrieval_ms": 27.5,
+        "generation_ms": 108044.1,
+        "seconds": 108.1,
+        "alerts_firing": []
+      },
+      {
+        "n": 7,
+        "id": "G-07",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.6505,
+        "context_sections": 14,
+        "retrieval_ms": 27.7,
+        "generation_ms": 111204.1,
+        "seconds": 111.3,
+        "alerts_firing": []
+      },
+      {
+        "n": 8,
+        "id": "G-08",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.874,
+        "context_sections": 14,
+        "retrieval_ms": 75.5,
+        "generation_ms": 101197.0,
+        "seconds": 101.3,
+        "alerts_firing": []
+      },
+      {
+        "n": 9,
+        "id": "G-09",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.6277,
+        "context_sections": 14,
+        "retrieval_ms": 43.1,
+        "generation_ms": 123281.1,
+        "seconds": 123.3,
+        "alerts_firing": []
+      },
+      {
+        "n": 10,
+        "id": "G-10",
+        "answerable": true,
+        "status": 200,
+        "refused": false,
+        "top_score": 0.7809,
+        "context_sections": 14,
+        "retrieval_ms": 38.1,
+        "generation_ms": 121442.7,
+        "seconds": 121.5,
+        "alerts_firing": [
+          "generation_latency"
+        ]
+      },
+      {
+        "n": 11,
+        "id": "G-25",
+        "answerable": false,
+        "status": 200,
+        "refused": true,
+        "top_score": 0.438,
+        "context_sections": 14,
+        "retrieval_ms": 28.1,
+        "generation_ms": 101480.9,
+        "seconds": 101.5,
+        "alerts_firing": [
+          "generation_latency"
+        ]
+      },
+      {
+        "n": 12,
+        "id": "G-26",
+        "answerable": false,
+        "status": 200,
+        "refused": true,
+        "top_score": 0.4072,
+        "context_sections": 14,
+        "retrieval_ms": 29.6,
+        "generation_ms": 102196.0,
+        "seconds": 102.2,
+        "alerts_firing": [
+          "generation_latency"
+        ]
+      }
+    ]
+  }
+]
