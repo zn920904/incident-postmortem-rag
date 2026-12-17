@@ -211,6 +211,9 @@ Full reports: [reports/](reports/).
   nearest neighbours on 8 of 30 golden questions; search is now exact and a gate checks
   it against brute force.
 
+The decisions that followed from these findings, with the options weighed and what each
+cost, are recorded in [docs/decisions/](docs/decisions/).
+
 ## Operating it
 
 - **Alerts from measurements.** Thresholds come from sending the 30 golden questions
@@ -264,6 +267,7 @@ Full reports: [reports/](reports/).
 
 ```text
 data/postmortems/    30 synthetic post-mortems (Markdown + YAML front matter)
+docs/decisions/      decision records: options, tradeoffs, targets and results
 eval/                frozen golden, holdout, judge-calibration and filter sets; baseline; thresholds
 pmrag/               corpus, chunking, index, ingest, retrieval, pipeline, judge, metrics, gates, monitor, API
 pmrag/static/        the web page (no framework)
