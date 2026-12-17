@@ -9,7 +9,7 @@ Score of the top-ranked chunk per question. AUC 0.5 means the score carries no i
 | Method | AUC | Highest negative score | Answerable at or below it | Best balanced accuracy (threshold) | Rejecting all negatives keeps |
 |---|---|---|---|---|---|
 | dense | 0.944 | 0.5749 | 8/24 | 0.917 (t=0.4634) | 67% of answerable (t=0.5912) |
-| rerank | 0.958 | -0.1877 | 4/24 | 0.917 (t=1.3206) | 83% of answerable (t=1.3206) |
+| rerank | 0.965 | -0.1877 | 3/24 | 0.938 (t=1.3206) | 88% of answerable (t=1.3206) |
 
 ## 2. Are misses caused by top-K truncation?
 
@@ -21,18 +21,18 @@ Mean section-level recall as K grows:
 | bm25 | 0.052 | 0.135 | 0.375 | 0.521 | 0.646 | 0.708 |
 | hybrid | 0.062 | 0.135 | 0.323 | 0.635 | 0.698 | 0.771 |
 | hybrid-weighted | 0.073 | 0.156 | 0.344 | 0.615 | 0.729 | 0.771 |
-| rerank | 0.104 | 0.198 | 0.427 | 0.615 | 0.698 | 0.760 |
+| rerank | 0.125 | 0.219 | 0.448 | 0.635 | 0.719 | 0.781 |
 | hybrid-rerank | 0.125 | 0.219 | 0.448 | 0.646 | 0.750 | 0.812 |
 
 Questions with recall@4 < 1, by where the first relevant section was ranked (partial: one relevant section in the top 4 but not all; truncated: rank 5-10; deep: rank above 10; not retrieved: not among the candidates):
 
 | Method | partial | truncated | deep | not retrieved |
 |---|---|---|---|---|
-| dense | 7 | 7 | 1 | 4 |
+| dense | 7 | 7 | 2 | 3 |
 | bm25 | 8 | 6 | 2 | 3 |
 | hybrid | 6 | 9 | 1 | 3 |
 | hybrid-weighted | 9 | 7 | 1 | 3 |
-| rerank | 11 | 4 | 0 | 4 |
+| rerank | 12 | 4 | 0 | 3 |
 | hybrid-rerank | 12 | 4 | 0 | 3 |
 
 ## 3. Right incident, wrong section? (secondary metric)
@@ -45,7 +45,7 @@ Section-level hit@4 requires a labelled section; incident-level hit@K only requi
 | bm25 | 0.542 | 0.958 | 1.000 |
 | hybrid | 0.458 | 0.917 | 0.958 |
 | hybrid-weighted | 0.542 | 0.958 | 1.000 |
-| rerank | 0.667 | 0.958 | 0.958 |
+| rerank | 0.708 | 1.000 | 1.000 |
 | hybrid-rerank | 0.708 | 1.000 | 1.000 |
 
 ## 4. Label audit candidates

@@ -23,7 +23,7 @@ All times UTC.
 - 15:25 `max.poll.records` reduced from 500 to 50; rebalancing stops.
 - 16:11 Lag drained to zero; incident resolved.
 
-Verdict: no (missing batch duration of up to 5 minutes, max.poll.interval.ms threshold of 300000, caching enrichment results, and switching to cooperative sticky assignment)
+Verdict: 
 
 ## G-03 (debug-symptom)
 
@@ -39,7 +39,7 @@ Verdict: no (missing batch duration of up to 5 minutes, max.poll.interval.ms thr
 
 Merchants were logged out of the dashboard repeatedly over several hours. The Redis instance storing sessions reached its memory limit after a new feature started storing large report previews in the same instance. With `maxmemory-policy allkeys-lru`, Redis evicted the least recently used keys, which were often valid sessions of merchants who had been idle for a few minutes.
 
-Verdict: no (missing fixes: moving previews to a separate cache cluster and setting the session Redis instance to noeviction so writes fail loudly instead of sessions disappearing)
+Verdict: 
 
 ### Candidate `PM-017#action-items` (coverage 0.42)
 
@@ -48,7 +48,7 @@ Verdict: no (missing fixes: moving previews to a separate cache cluster and sett
 - [x] Alert on any `evicted_keys` increase for instances tagged as datastores (SRE team).
 - [ ] Inventory every Redis instance and classify it as cache or datastore (Platform team).
 
-Verdict: no (missing root cause details: report previews sharing the session Redis instance, allkeys-lru evicting sessions, and why noeviction prevents silent session loss)
+Verdict: 
 
 ### Candidate `PM-017#timeline` (coverage 0.33)
 
@@ -60,7 +60,7 @@ All times UTC.
 - 16:05 Report preview caching disabled; previews deleted with a key-pattern scan.
 - 16:20 Evictions stop; incident resolved.
 
-Verdict: no (missing allkeys-lru eviction policy explanation, moving previews to a dedicated cache cluster, and setting noeviction on the session instance)
+Verdict: 
 
 ## G-05 (debug-symptom)
 
@@ -76,7 +76,7 @@ Verdict: no (missing allkeys-lru eviction policy explanation, moving previews to
 
 api-gateway p99 latency spiked every few seconds even though average CPU usage was only 35% of the limit. The container CPU limit of 1 core was enforced by the Linux CFS quota in 100 ms periods, and bursts of TLS handshakes used the whole quota early in a period, so the process was throttled for the rest of it.
 
-Verdict: no (missing fixes: removing CPU limits for api-gateway while keeping CPU requests, allowing latency-sensitive services to opt out of CPU limits, and adding a throttling alert)
+Verdict: 
 
 ## G-10 (debug-error)
 
@@ -99,7 +99,7 @@ All times UTC.
 - 04:05 A certificate is issued manually from the internal CA and mounted as a secret.
 - 04:11 Error rate returns to baseline.
 
-Verdict: no (missing root cause details: staging job consuming the shared rate limit and lack of alerting on failed renewals; missing fixes: stopping the staging job and adding per-namespace rate limits)
+Verdict: 
 
 ## G-14 (debug-error)
 
@@ -121,7 +121,7 @@ All times UTC.
 - 09:44 Slot dropped with `pg_drop_replication_slot`; PostgreSQL removes old WAL segments at the next checkpoint.
 - 09:58 Writes succeed again; checkout error rate returns to baseline.
 
-Verdict: no (missing orphaned logical replication slot from replacing the CDC pipeline, max_slot_wal_keep_size being unset, and setting max_slot_wal_keep_size to 200 GB)
+Verdict: 
 
 ### Candidate `PM-002#action-items` (coverage 0.41)
 
@@ -130,7 +130,7 @@ Verdict: no (missing orphaned logical replication slot from replacing the CDC pi
 - [ ] Add disk growth-rate alerting (predicted full within 4 hours), not only a static 90% threshold (SRE team).
 - [ ] Decommission checklist for CDC consumers must include dropping their slots (Analytics team).
 
-Verdict: no (missing full root cause context—such as the orphaned CDC slot and unset max_slot_wal_keep_size—and the immediate remediation action of dropping the orphaned cdc_analytics_v1 slot)
+Verdict: 
 
 ## G-15 (pattern)
 
@@ -146,7 +146,7 @@ Verdict: no (missing full root cause context—such as the orphaned CDC slot and
 
 After the payments-gateway client timeout was lowered from 30 s to 5 s, slow responses from the card processor caused checkout-api to retry charge requests. The retries did not carry an idempotency key, so the processor treated each retry as a new charge. Some shoppers were charged two or three times for one order.
 
-Verdict: no (missing the other required incident PM-013 involving email send retries after a 10-second timeout without a deduplication ID)
+Verdict: 
 
 ### Candidate `PM-006#timeline` (coverage 0.47)
 
@@ -158,7 +158,7 @@ All times UTC.
 - 12:41 Timeout change reverted; retries disabled for charge requests.
 - 12:48 No new duplicates observed. Refund job started at 13:10.
 
-Verdict: no (missing lack of an idempotency key in PM-006 and completely missing PM-013)
+Verdict: 
 
 ## G-16 (pattern)
 
@@ -174,7 +174,7 @@ Verdict: no (missing lack of an idempotency key in PM-006 and completely missing
 
 A large merchant's webhook endpoint started taking 25 seconds to respond. webhook-dispatcher uses a shared pool of 64 delivery workers, and the merchant's high event volume meant that almost every worker was soon waiting on that one endpoint. Webhook deliveries for all other merchants were delayed by up to 52 minutes.
 
-Verdict: no (missing PM-015 and its details about a hanging card processor occupying all 200 threads of payments-gateway's shared pool)
+Verdict: 
 
 ### Candidate `PM-015#timeline` (coverage 0.67)
 
@@ -186,7 +186,7 @@ All times UTC.
 - 19:50 payments-gateway pods restarted to clear hung threads.
 - 20:08 Card processor recovers; traffic moved back.
 
-Verdict: no (does not explicitly state that the thread pool was shared, and completely misses PM-027)
+Verdict: 
 
 ## G-17 (pattern)
 
@@ -202,7 +202,7 @@ Verdict: no (does not explicitly state that the thread pool was shared, and comp
 
 The node was drained and replaced. The node image now includes a restart policy for the time daemon, and a node exporter metric for clock offset alerts at 1 second. auth-service leeway was kept at 60 seconds; widening it would hide real problems.
 
-Verdict: no (missing PM-028 root cause—clock drift exceeding the 60-second validation leeway causing token rejections—and completely misses PM-010)
+Verdict: 
 
 ## G-22 (change-risk)
 
@@ -224,7 +224,7 @@ All times UTC.
 - 19:20 Retries disabled for email sends; duplicates stop.
 - 19:30 Provider notifies us of the throttle. Incident mitigated; throttle lifted at 00:30.
 
-Verdict: no (missing timeout and missing deduplication ID / non-idempotent retry details, missing PM-006, and missing the takeaway to lower timeouts only when retried calls are idempotent)
+Verdict: 
 
 ### Candidate `PM-013#action-items` (coverage 0.36)
 
@@ -233,23 +233,23 @@ Verdict: no (missing timeout and missing deduplication ID / non-idempotent retry
 - [ ] Separate sending domains for transactional and account-security email (Notifications team).
 - [ ] Alert when emails sent per order exceed 1.5 over 10 minutes (SRE team).
 
-Verdict: no (missing PM-006, the timeout-reduction retry mechanism, and the general guidance on idempotency before lowering timeouts)
+Verdict: 
 
 ### Candidate `PM-013#lessons-learned` (coverage 0.36)
 
 This is the same pattern as PM-006: a timeout followed by a retry of a non-idempotent operation. Retry policies should be reviewed together with the idempotency of the downstream call.
 
-Verdict: no (missing key concrete facts from PM-006—lowering timeout from 30 s to 5 s without an idempotency key causing duplicate charges—and from PM-013—email send retries after timeout causing duplicate emails)
+Verdict: 
 
 ### Candidate `PM-013#summary` (coverage 0.29)
 
 notification-service sent duplicate order confirmation emails, up to nine copies per order. The email provider accepted each message but responded slowly, and notification-service treated the slow response as a failure and retried. Shoppers complained and several merchants' sending domains were flagged for spam.
 
-Verdict: no (missing explicit mention of no deduplication ID / non-idempotent retries in PM-013, missing PM-006, and missing the timeout guidance)
+Verdict: 
 
 ### Candidate `PM-013#resolution` (coverage 0.29)
 
 Retries on timeout were disabled for sends. Each message now carries a deduplication ID derived from order ID and template, and the timeout was raised to 30 s. The deliverability team worked with the provider to lift the throttle.
 
-Verdict: no (only covers PM-013 remediation, missing the incident cause/mechanism and completely missing PM-006 and the timeout takeaway)
+Verdict: 
 

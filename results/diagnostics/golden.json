@@ -22,21 +22,21 @@
       "negative_n": 6
     },
     "rerank": {
-      "auc": 0.9583,
+      "auc": 0.9653,
       "best": {
         "threshold": 1.3206,
-        "answerable_kept": 0.8333,
+        "answerable_kept": 0.875,
         "negatives_rejected": 1.0,
-        "balanced_accuracy": 0.9167
+        "balanced_accuracy": 0.9375
       },
       "reject_all_negatives": {
         "threshold": 1.3206,
-        "answerable_kept": 0.8333,
+        "answerable_kept": 0.875,
         "negatives_rejected": 1.0,
-        "balanced_accuracy": 0.9167
+        "balanced_accuracy": 0.9375
       },
       "highest_negative": -0.1877,
-      "answerable_below_highest_negative": 4,
+      "answerable_below_highest_negative": 3,
       "answerable_n": 24,
       "negative_n": 6
     }
@@ -168,8 +168,8 @@
           "id": "G-22",
           "use_case": "change-risk",
           "recall@4": 0.0,
-          "first_relevant_rank": null,
-          "kind": "not-retrieved"
+          "first_relevant_rank": 19,
+          "kind": "deep"
         },
         {
           "id": "G-23",
@@ -189,8 +189,8 @@
       "miss_counts": {
         "partial": 7,
         "truncated": 7,
-        "deep": 1,
-        "not-retrieved": 4
+        "deep": 2,
+        "not-retrieved": 3
       }
     },
     "bm25": {
@@ -655,12 +655,12 @@
     },
     "rerank": {
       "recall_at_k": {
-        "1": 0.1042,
-        "2": 0.1979,
-        "4": 0.4271,
-        "6": 0.6146,
-        "8": 0.6979,
-        "10": 0.7604
+        "1": 0.125,
+        "2": 0.2188,
+        "4": 0.4479,
+        "6": 0.6354,
+        "8": 0.7188,
+        "10": 0.7812
       },
       "misses": [
         {
@@ -778,9 +778,9 @@
         {
           "id": "G-22",
           "use_case": "change-risk",
-          "recall@4": 0.0,
-          "first_relevant_rank": null,
-          "kind": "not-retrieved"
+          "recall@4": 0.5,
+          "first_relevant_rank": 1,
+          "kind": "partial"
         },
         {
           "id": "G-23",
@@ -798,10 +798,10 @@
         }
       ],
       "miss_counts": {
-        "partial": 11,
+        "partial": 12,
         "truncated": 4,
         "deep": 0,
-        "not-retrieved": 4
+        "not-retrieved": 3
       }
     },
     "hybrid-rerank": {
@@ -974,8 +974,8 @@
       "hit@4": 1.0
     },
     "rerank": {
-      "hit@1": 0.9583,
-      "hit@4": 0.9583
+      "hit@1": 1.0,
+      "hit@4": 1.0
     },
     "hybrid-rerank": {
       "hit@1": 1.0,
@@ -996,7 +996,7 @@
       "hit@4": 0.5417
     },
     "rerank": {
-      "hit@4": 0.6667
+      "hit@4": 0.7083
     },
     "hybrid-rerank": {
       "hit@4": 0.7083
