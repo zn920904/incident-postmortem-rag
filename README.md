@@ -261,7 +261,12 @@ cost, are recorded in [docs/decisions/](docs/decisions/).
 - **Exact service names.** Filters match service names exactly; `orders-db` does not
   include `orders-db-replica`.
 - **Intel macOS pins.** torch 2.2.2 and numpy 1.26 are the last releases for Intel Macs,
-  which keeps several dependencies on older versions.
+  which keeps several dependencies on older versions, some with published security
+  advisories (transformers, sentence-transformers, LangChain, Chroma). The service binds to
+  localhost and does not use the LangChain and transformers code paths named in them. An
+  upgrade to transformers 5, sentence-transformers 5 and LangChain 1.x resolves for both
+  platforms and passes the unit tests, but has not yet been validated against the
+  retrieval gates. Chroma has no fixed release yet.
 
 ## Project layout
 
